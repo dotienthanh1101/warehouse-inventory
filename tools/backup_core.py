@@ -25,18 +25,29 @@ from psycopg.types.json import Jsonb
 FORMAT = 'warehouse-system-backup-v1'
 TABLES = ('auth_users', 'auth_warehouses', 'auth_camera_permissions', 'auth_sessions',
           'auth_audit_logs', 'auth_rate_limits', 'support_tickets', 'support_messages', 'auth_image_tasks')
-OMITTED = {'auth_sessions', 'auth_rate_limits'}
+# Optional historical table: preserved structurally for old installations only.
+# No application route/worker reads it; pairing/session credentials are never restored.
+LEGACY_GATEWAY = 'auth_camera_gateways'
+LEGACY_GATEWAY_SCHEMA = '\nCREATE TABLE IF NOT EXISTS auth_camera_gateways (\n channel_id TEXT PRIMARY KEY,\n warehouse_id TEXT NOT NULL UNIQUE REFERENCES auth_warehouses(warehouse_id),\n user_id TEXT NOT NULL REFERENCES auth_users(user_id),\n session_token_hash TEXT NOT NULL,\n account_version BIGINT NOT NULL,\n pair_hash TEXT UNIQUE,\n pair_expires_at TIMESTAMPTZ NOT NULL,\n token_hash TEXT UNIQUE,\n expires_at TIMESTAMPTZ NOT NULL,\n revoked BOOLEAN NOT NULL DEFAULT FALSE,\n created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n'
+OMITTED = {'auth_sessions', 'auth_rate_limits', LEGACY_GATEWAY}
 SETTINGS = ('origins', 'secure_cookie', 'session_hours', 'pool_size', 'registration_open',
             'max_cameras', 'camera_hosts', 'camera_ports', 'max_image_tasks')
 MAX_BYTES = 100 * 1024 ** 3
 MAX_FILES = 200000
+LEGACY_ATTEMPTS = 'ALTER TABLE auth_image_tasks ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;\n'
 
 
-def schemas():
-    from backend.app.auth_store import SCHEMA as auth
-    from backend.app.support_service import SCHEMA as support
-    from backend.app.image_tasks import SCHEMA as tasks
-    return auth + '\n' + support + '\n' + tasks
+def schemas(postgres=None):
+    from backend.app.auth.auth_store import SCHEMA as auth
+    from backend.app.support.support_service import SCHEMA as support
+    from backend.app.tasks.image_tasks import SCHEMA as tasks
+    base = auth + '\n' + support + '\n' + tasks
+    # Retain the historical column only when restoring a snapshot that contains it.
+    if postgres is not None and ['attempts', 'int4', 'NO'] in postgres['columns']['auth_image_tasks']:
+        base += LEGACY_ATTEMPTS
+    if postgres is not None and LEGACY_GATEWAY in snapshot_tables(postgres):
+        return base + '\n' + LEGACY_GATEWAY_SCHEMA
+    return base
 
 
 def encode(value):
@@ -112,18 +123,39 @@ def columns(connection, schema):
     result = {}
     for row in rows:
         result.setdefault(row['table_name'], []).append([row['column_name'], row['udt_name'], row['is_nullable']])
-    if set(result) != set(TABLES):
-        raise ValueError('Cấu trúc PostgreSQL chưa khớp phiên bản công cụ; không tự bỏ bảng lạ hoặc bảng thiếu.')
+    required = set(TABLES)
+    if not required.issubset(result) or set(result) - required - {LEGACY_GATEWAY}:
+        missing = sorted(required - set(result))
+        extra = sorted(set(result) - required - {LEGACY_GATEWAY})
+        raise ValueError('Cấu trúc PostgreSQL chưa khớp; bảng thiếu: ' + str(missing) + '; bảng chưa hỗ trợ: ' + str(extra))
     allowed = {'text', 'bool', 'int8', 'int4', 'timestamptz', 'jsonb'}
     if any(col[1] not in allowed for values in result.values() for col in values):
         raise ValueError('Có kiểu dữ liệu PostgreSQL chưa được hỗ trợ; dừng sao lưu.')
     return result
 
 
+
+def ordered_tables(layout):
+    return (*TABLES, *((LEGACY_GATEWAY,) if LEGACY_GATEWAY in layout else ()))
+
+
+def snapshot_tables(postgres):
+    if not isinstance(postgres, dict) or not isinstance(postgres.get('tables'), dict) or not isinstance(postgres.get('columns'), dict):
+        raise ValueError('Dữ liệu PostgreSQL không hợp lệ.')
+    names = set(postgres['tables'])
+    if not set(TABLES).issubset(names) or names - set(TABLES) - {LEGACY_GATEWAY} or names != set(postgres['columns']):
+        raise ValueError('Dữ liệu PostgreSQL thiếu bảng hoặc chứa bảng chưa hỗ trợ.')
+    if any(not isinstance(rows, list) for rows in postgres['tables'].values()):
+        raise ValueError('Danh sách dòng PostgreSQL không hợp lệ.')
+    if any(postgres['tables'].get(table, []) for table in OMITTED):
+        raise ValueError('Không khôi phục phiên đăng nhập hoặc khóa ghép camera cũ.')
+    return ordered_tables(postgres['tables'])
+
+
 def pg_snapshot(connection, schema):
     layout = columns(connection, schema)
     data, omitted = {}, {}
-    for table in TABLES:
+    for table in ordered_tables(layout):
         ident = sql.Identifier(schema, table)
         if table in OMITTED:
             omitted[table] = connection.execute(sql.SQL('SELECT count(*) n FROM {}').format(ident)).fetchone()['n']
@@ -270,7 +302,7 @@ def create_backup(connection, project, storage, output, public_settings, *, sche
         with connection.transaction():
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
             connection.execute(sql.SQL('LOCK TABLE {} IN SHARE MODE NOWAIT').format(
-                sql.SQL(',').join(sql.Identifier(schema, name) for name in TABLES)))
+                sql.SQL(',').join(sql.Identifier(schema, name) for name in ordered_tables(columns(connection, schema)))))
             postgres = pg_snapshot(connection, schema)
             initial = inventory()
             if len(initial) > MAX_FILES or sum(info[0] for _, info in initial.values()) > MAX_BYTES:
@@ -357,7 +389,9 @@ def extract_verified(backup, destination):
         if not meta or meta.file_size > 32 * 1024 ** 2:
             raise ValueError('Thiếu hoặc sai manifest sao lưu.')
         manifest = json.loads(archive.read(meta))
-        if manifest.get('format') != FORMAT or manifest.get('schema_sha256') != sha(schemas().encode()):
+        current = schemas()
+        known_hashes = {sha(current.encode()), sha((current + LEGACY_ATTEMPTS).encode())}
+        if manifest.get('format') != FORMAT or manifest.get('schema_sha256') not in known_hashes:
             raise ValueError('Bản sao lưu không tương thích cấu trúc ứng dụng hiện tại.')
         entries = manifest.get('files', [])
         if not isinstance(entries, list) or len(entries) > MAX_FILES + 3:
@@ -393,8 +427,10 @@ def extract_verified(backup, destination):
             if size != entry['size'] or digest.hexdigest() != entry['sha256']:
                 raise ValueError('File sai mã kiểm tra: ' + name)
     postgres = json.loads((destination / 'postgres.json').read_text(encoding='utf-8'))
-    if set(postgres.get('tables', {})) != set(TABLES) or any(postgres['tables'][t] for t in OMITTED):
-        raise ValueError('Dữ liệu PostgreSQL không hợp lệ hoặc chứa phiên đăng nhập cũ.')
+    snapshot_tables(postgres)
+    if (manifest['schema_sha256'] != sha(current.encode())
+            and ['attempts', 'int4', 'NO'] not in postgres['columns']['auth_image_tasks']):
+        raise ValueError('Cấu trúc hàng đợi không khớp bản sao lưu cũ.')
     missing_file = destination / 'missing-evidence.json'
     known = json.loads(missing_file.read_text(encoding='utf-8'))['known_missing_images'] if missing_file.is_file() else ()
     checked = validate_data(destination, postgres, known)
@@ -406,7 +442,8 @@ def extract_verified(backup, destination):
 def restore_rows(connection, schema, postgres):
     if columns(connection, schema) != postgres['columns']:
         raise ValueError('Cấu trúc đích không khớp bản sao lưu.')
-    for table in TABLES:
+    tables = snapshot_tables(postgres)
+    for table in tables:
         ident = sql.Identifier(schema, table)
         if connection.execute(sql.SQL('SELECT 1 FROM {} LIMIT 1').format(ident)).fetchone():
             raise ValueError('Bảng đích không trống; không ghi đè dữ liệu.')
@@ -423,7 +460,7 @@ def restore_rows(connection, schema, postgres):
     connection.execute('SELECT setval(%s,%s,%s)', (seq, maximum or 1, maximum is not None))
     if encode(pg_snapshot(connection, schema)['tables']) != encode(postgres['tables']):
         raise ValueError('Nội dung PostgreSQL khôi phục không khớp bản sao, không chỉ kiểm tra số dòng.')
-    return {t: connection.execute(sql.SQL('SELECT count(*) n FROM {}').format(sql.Identifier(schema, t))).fetchone()['n'] for t in TABLES}
+    return {t: connection.execute(sql.SQL('SELECT count(*) n FROM {}').format(sql.Identifier(schema, t))).fetchone()['n'] for t in tables}
 
 
 def restore_check(connection, backup, parent):
@@ -436,7 +473,7 @@ def restore_check(connection, backup, parent):
             connection.execute(sql.SQL('SET LOCAL search_path TO {}').format(sql.Identifier(schema)))
             if connection.execute('SELECT current_schema() n').fetchone()['n'] != schema:
                 raise ValueError('Không chọn được schema khôi phục cách ly.')
-            connection.execute(schemas())
+            connection.execute(schemas(postgres))
             counts = restore_rows(connection, schema, postgres)
             expected = {key: len(rows) for key, rows in postgres['tables'].items()}
             if counts != expected:

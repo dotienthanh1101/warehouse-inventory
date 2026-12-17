@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT))
 def import_legacy(warehouse_id):
     """Copy, never move, the legacy warehouse; refuse a nonempty destination."""
     import shutil
-    from backend.app.warehouse_scope import STORAGE_ROOT, warehouse_scope
-    from backend.app.database import initialize_database
+    from backend.app.core.warehouse_scope import STORAGE_ROOT, warehouse_scope
+    from backend.app.core.database import initialize_database
     folder = STORAGE_ROOT / warehouse_id
     destination = folder / 'data' / 'warehouse.db'
     source = ROOT / 'data' / 'warehouse.db'
@@ -48,7 +48,7 @@ def configure():
     import psycopg
     from psycopg import sql
     from psycopg.conninfo import make_conninfo
-    from backend.app.auth_settings import CONFIG_FILE
+    from backend.app.auth.auth_settings import CONFIG_FILE
     if CONFIG_FILE.exists():
         print('Đã có config/auth.local.json; giữ nguyên cấu hình.')
         return
@@ -99,9 +99,9 @@ def main():
     if args.import_legacy and not args.legacy_user:
         raise ValueError('Nhập kho cũ cần --legacy-user TEN_USER. Admin không dùng kho; dữ liệu đã nhập trước đây vẫn được giữ nguyên.')
     configure()
-    from backend.app.auth_settings import load_settings
-    from backend.app.auth_store import AuthStore
-    from backend.app.auth_api import Registration
+    from backend.app.auth.auth_settings import load_settings
+    from backend.app.auth.auth_store import AuthStore
+    from backend.app.auth.auth_api import Registration
     store = AuthStore(load_settings())
     store.open()
     try:

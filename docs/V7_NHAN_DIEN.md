@@ -1,0 +1,11 @@
+# V7 — nhận diện và đối chiếu
+- backend/app/occlusion_evidence.py: bằng chứng trước/sau và lọc nền bằng CPU; không dựng phần bị che, không xác định danh tính tự động.
+- visual_similarity.py: lọc phần giao nhau ở cả hai nhánh DINOv2 và LoFTR; đánh dấu thiếu căn cứ.
+- duplicate_repository.py: toàn bộ ảnh đã ghi của phiên, không phụ thuộc thứ tự chụp.
+- duplicate_check.py: chống chọn mới khi cùng loại nhưng chưa rõ; xếp hạng kết quả.
+- box_inventory_service.py / review_api.py: chặn khung trùng tọa độ, marker ngoài vùng, yêu cầu xác nhận khung nghi vấn.
+- proposal_review_* / box_analysis.py: tìm lại tối đa 3 vùng có bằng chứng, cảnh báo che khuất.
+- frontend/src/features/review và InventoryWorkspace.jsx: hiển thị vùng loại, gợi ý che khuất, xác nhận thủ công.
+- Camera giữ luồng V6.1, không gọi AI trong preview. main.py chỉ đổi phiên bản từ 0.6.1.
+- Không thêm phụ thuộc, mô hình, bảng DB hay thay đổi dữ liệu kiểm kê.
+- Giới hạn: chưa chạy mô hình phân đoạn AI riêng, chưa đo CUDA/VRAM/FPS thật, chưa nghiệm thu độc lập trên ảnh mới. Ảnh rất giống nhau hoặc che khuất sâu vẫn cần xác minh/chụp thêm góc.

@@ -1,0 +1,78 @@
+{
+  "scope": "Fix benchmark temporary volume and safe seed diagnostics only",
+  "diagnostic_tests_passed": 8,
+  "comparison": {
+    "changed_functions": [
+      "seed",
+      "execute",
+      "main"
+    ],
+    "new_functions": [
+      "seed_error",
+      "temporary_test_area"
+    ],
+    "unchanged_functions_or_classes": 15,
+    "backend_reference_unchanged": true
+  },
+  "before_sha256": "cb1f873ffc5e3efc2e2eb64a659173ee7b2ebb8e5ee2034210698cd679a5f22a",
+  "after_sha256": "16a60e966d9f3fd2cc42755ec297f6aeb2010f7bce3c9c56ed0779941c698b67",
+  "tests": "stdlib unit fixtures: same-volume temp path, cleanup, missing path, successful seed, partial seed failure, safe SQL/HTTP/module diagnostics and no secret echo.",
+  "native_windows_root_cause_confirmed": false,
+  "actual_100_user_result": "Pending rerun on user machine",
+  "earlier_validation": {
+    "scope": "NFR-05 isolated real-HTTP metadata load measurement tool",
+    "unit_tests": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "http_smoke": {
+      "users": 3,
+      "duration_seconds": 6,
+      "requests": 36,
+      "login_errors": 0,
+      "read_errors": 0,
+      "identity_mismatches": 0,
+      "resource_samples": 13,
+      "source_changed": false
+    },
+    "environment": "Linux, real Uvicorn/FastAPI and HTTP sockets, PostgreSQL-compatible PGlite, real SQLite/files; vision modules stubbed because no inference is tested.",
+    "database_create_drop": "Guarded SQL verified with mocks; PGlite smoke uses one disposable compatible database rather than native CREATE/DROP DATABASE.",
+    "loader_100_sessions": "Passed against synthetic HTTP fixture server, not a claim about project capacity at 100 users.",
+    "native_windows_postgresql_confirmed": false,
+    "project_100_user_result": "Pending run on user machine",
+    "production_application_files_modified": [],
+    "baseline_backend_files_verified": 37,
+    "gpu_camera_and_internet_tested": false,
+    "new_runtime_dependencies": [],
+    "files": {
+      "run.py": "cb1f873ffc5e3efc2e2eb64a659173ee7b2ebb8e5ee2034210698cd679a5f22a",
+      "baseline.json": "08934d2cae0caab568705eb90a161f1e340c4074001727977f436bd1467a573f",
+      "README_VI.md": "29f88a117477371c9ba3753be816ee32611e4f3efe774e93fa410d7e1dbc7be1"
+    }
+  },
+  "resource_pid_fix": {
+    "tests_passed": 12,
+    "new_tests": 4,
+    "unchanged_regression_tests": 8,
+    "changed_functions": [
+      "execute",
+      "main"
+    ],
+    "new_function": "backend_process_id",
+    "http_and_database_workload_unchanged": true,
+    "backend_source_modified": false,
+    "native_windows_resource_measurement_confirmed": false,
+    "user_reported_http_result_before_pid_fix": {
+      "users": 100,
+      "login_errors": 0,
+      "reads": 1500,
+      "read_errors": 0,
+      "identity_mismatches": 0,
+      "read_p95_ms": 167.24,
+      "login_p95_ms": 708.5
+    },
+    "sha256": "5d590112e36f916c35965b4616f2260b8117026dc95036dc16017f566f799e4c"
+  }
+}

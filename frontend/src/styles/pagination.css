@@ -1,0 +1,9 @@
+/* ===== pagination.css : retained cascade section ===== */
+.app-shell .warehouse-app .inventory-pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; margin-top:14px; padding-top:12px; border-top:1px solid var(--portal-border,#dce5ef); color:var(--portal-muted,#586d84); font-size:12px; }
+.inventory-page-range { min-width:0; overflow-wrap:anywhere; }
+.inventory-page-buttons { display:flex; align-items:center; gap:10px; }
+.inventory-page-buttons>span { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.app-shell .warehouse-app .inventory-pagination button { min-height:36px; padding:6px 12px; font-size:12px; }
+@media(max-width:650px) { .app-shell .warehouse-app .inventory-pagination button { min-height:42px; } }
+
+

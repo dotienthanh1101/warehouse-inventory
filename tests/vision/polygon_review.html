@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Kiểm tra đường viền kiện hàng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182d42;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:24px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:18px}
+h1{font-size:24px;margin:0;letter-spacing:-.5px}h2{font-size:16px;margin:0 0 12px}small,p{color:#486079}p{margin:8px 0}
+button,label.file,select{border:1px solid #c5d2df;color:#183654;background:white;border-radius:7px;padding:9px 12px;font:inherit;cursor:pointer}
+button:hover,label.file:hover{background:#e5f5f2}button.primary,button[aria-pressed=true]{color:white;background:#00665f;border-color:#00665f}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #e5a138}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+section,aside{border:1px solid #dbe2e8;border-radius:12px;background:white;padding:16px}
+.stage{background:#132334;display:grid;place-items:center;min-height:290px;overflow:auto;border-radius:8px;margin:14px 0}
+svg{display:block;width:100%;max-height:72vh;touch-action:none;user-select:none}svg path{cursor:move;vector-effect:non-scaling-stroke;stroke-width:2}svg circle{cursor:grab}
+select{width:100%}aside .row{margin:14px 0}aside button{flex-grow:1}hr{border:0;border-top:1px solid #dbe2e8;margin:18px 0}
+#message{min-height:25px;color:#854508;font-weight:600}#info{font-variant-numeric:tabular-nums}
+.badge{color:#00665f;letter-spacing:1px;font-weight:700;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}main{padding:10px}}
+</style>
+<main>
+<header><div><div class="badge">KIỂM KÊ KHO · THỬ NGHIỆM NGOẠI TUYẾN</div><h1>Kiểm tra đường viền kiện hàng</h1></div>
+<div class="row"><label class="file">Mở kết quả JSON<input type="file" id="open" accept=".json"></label><button class="primary" id="save">Xuất bản đã sửa</button></div></header>
+<div class="layout"><section>
+<div class="row"><label><input id="base" type="checkbox" checked> Khung gốc nét đứt</label><label><input id="shade" type="checkbox" checked> Tô vùng vật</label><label><input id="points" type="checkbox"> Hiện đỉnh</label><button id="zoom">Phóng to kiện</button><button id="undo">Hoàn tác</button></div>
+<div class="stage"><svg id="view" xmlns="http://www.w3.org/2000/svg" aria-label="Vùng chỉnh sửa đường viền"></svg></div>
+<div role="status" id="message"></div><small>Kéo điểm để sửa đường viền. Nhấp đúp cạnh để thêm điểm. Nhấp chuột phải vào điểm để bỏ. Kéo bên trong để di chuyển trong khung gốc.</small>
+</section>
+<aside><h2>Kiện đang chọn</h2><select id="choose" aria-label="Chọn kiện"></select>
+<p id="info"></p><p id="reason"></p>
+<div class="row"><button id="rect">Khung chữ nhật</button><button id="edit">Sửa đa giác</button></div>
+<div class="row"><button id="draw">Vẽ lại</button><button id="part">Thêm phần</button><button id="close">Khép vùng</button><button id="cancel">Hủy vẽ</button></div>
+<button id="restore">Khôi phục đề xuất ban đầu</button>
+<hr><h2>Khi vật bị che</h2><p>Chỉ khoanh phần thực sự nhìn thấy. Dùng “Thêm phần” cho các mảnh rời của cùng một vật hoặc khoanh lỗ để loại vùng bên trong.</p>
+<p>Không di chuyển khung gốc. Nếu AI khoanh thiếu cả vật, cần hiệu chỉnh khung trước khi phân vùng.</p>
+<hr><small>Không ghi vào kho. Tệp xuất chứa ảnh và tọa độ, chỉ lưu tại máy của bạn.</small></aside></div>
+</main>
+<script id="fixture" type="application/json">null</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), svg=$('view'), ns=svg.namespaceURI
+let data,initial,index=0,historyStack=[],draft=null,drag=null,replace=false,zoom=false
+const active=()=>data.regions[index], clone=o=>structuredClone(o)
+const msg=s=>$('message').textContent=s
+function element(tag,attrs){
+ const el=document.createElementNS(ns,tag)
+ for(const [key,val] of Object.entries(attrs))el.setAttribute(key,String(val))
+ svg.append(el)
+ return el
+}
+function boxRing(r){
+ const [x,y,u,v]=r.bounds
+ const l=Math.floor(x),t=Math.floor(y),a=Math.ceil(u)-1,b=Math.ceil(v)-1
+ return [[l,t],[a,t],[a,b],[l,b]]
+}
+function inside(p,r){
+ const [l,t,u,b]=r.bounds
+ return Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=Math.floor(l)&&p[0]<Math.ceil(u)&&p[1]>=Math.floor(t)&&p[1]<Math.ceil(b)
+}
+function cross([x,y],[a,b],[c,d]){return (a-x)*(d-y)-(b-y)*(c-x)}
+function meets(a,b,c,d){
+ if([0,1].some(i=>Math.max(a[i],b[i])<Math.min(c[i],d[i])||Math.max(c[i],d[i])<Math.min(a[i],b[i])))return false
+ return cross(a,b,c)*cross(a,b,d)<=0&&cross(c,d,a)*cross(c,d,b)<=0
+}
+function valid(r){
+ let segments=[]
+ if(!Array.isArray(r.polygon)||r.polygon.length>24||r.polygon.flat().length>320)return false
+ for(const ring of r.polygon){
+  if(!Array.isArray(ring)||ring.length<3||!ring.every(p=>inside(p,r))||new Set(ring.map(p=>p.join())).size!==ring.length)return false
+  let twice=0
+  for(let i=0;i<ring.length;i++){
+   let a=ring[i],b=ring[(i+1)%ring.length]
+   twice+=a[0]*b[1]-a[1]*b[0]
+   for(const [c,d] of segments)if(a!==c&&a!==d&&b!==c&&b!==d&&meets(a,b,c,d))return false
+   segments.push([a,b])
+  }
+  if(Math.abs(twice)<2)return false
+ }
+ return true
+}
+function load(obj){
+ if(obj?.format!=='warehouse-polygon-v1'||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(obj.image)
+    ||![obj.width,obj.height].every(n=>Number.isInteger(n)&&n>0&&n<=16000)
+    ||!Array.isArray(obj.regions)||obj.regions.length>500||!obj.regions.every(r=>{
+    if(!Array.isArray(r.bounds)||r.bounds.length!==4||!r.bounds.every(Number.isFinite))return false
+    let [x,y,u,v]=r.bounds
+    return x>=0&&y>=0&&u<=obj.width&&v<=obj.height&&x<u&&y<v&&valid(r)
+ }))throw Error('Tệp không hợp lệ hoặc đường viền tự cắt.')
+ data=obj;initial=clone(data.regions);index=Math.max(0,data.regions.findIndex(r=>r.polygon.length));historyStack=[];draft=drag=null
+ zoom=false;$('points').checked=false
+ $('choose').replaceChildren(...data.regions.map((_,i)=>new Option('Kiện '+(i+1),i)))
+ svg.setAttribute('viewBox',[0,0,obj.width,obj.height].join(' '))
+ msg(obj.regions.length?'':'Không có khung được phát hiện.');render()
+}
+function saveState(){historyStack.push([index,clone(active())]);if(historyStack.length>80)historyStack.shift()}
+function undo(){
+ if(!historyStack.length)return
+ const [i,prev]=historyStack.pop();index=i;data.regions[i]=prev;draft=null;render()
+}
+function commit(r){
+ if(!valid(r)){msg('Đường viền tự cắt, vượt khung hoặc quá nhiều điểm. Đã giữ bản trước.');render();return false}
+ saveState();data.regions[index]=r;draft=null;msg('Đã cập nhật bản thử trên máy.');render();return true
+}
+function change(rings){return commit({...active(),polygon:rings,manual:true,fallback:rings.length?null:'manual_box'})}
+function render(){
+ svg.replaceChildren()
+ const r=data&&active()
+ for(const id of ['save','edit','rect','restore','draw','part','choose','zoom'])$(id).disabled=!r||draft!==null
+ $('undo').disabled=!historyStack.length||draft!==null
+ $('part').disabled=!r?.polygon.length||draft!==null
+ $('close').disabled=!draft||draft.length<3;$('cancel').disabled=!draft
+ if(!data)return
+ element('image',{href:data.image,width:data.width,height:data.height,preserveAspectRatio:'none'})
+ $('info').textContent='';$('reason').textContent=''
+ if(!r)return
+ $('choose').value=index
+ const [l,t,u,b]=r.bounds
+ const pad=.09*Math.max(u-l,b-t)
+ const viewport=zoom?[l-pad,t-pad,u-l+2*pad,b-t+2*pad]:[0,0,data.width,data.height]
+ svg.setAttribute('viewBox',viewport.join(' '))
+ $('zoom').textContent=zoom?'Toàn ảnh':'Phóng to kiện'
+ const rad=Math.max(1,Math.max(viewport[2],viewport[3])/190)
+ data.regions.forEach((item,i)=>{
+  const on=i===index
+  if(on&&$('base').checked){
+   const [x,y,a,b]=item.bounds
+   element('rect',{x,y,width:a-x,height:b-y,fill:'none',stroke:'#ffcc55','stroke-width':rad*.45,'stroke-dasharray':rad+' '+rad})
+  }
+  const rings=item.polygon.length?item.polygon:[boxRing(item)]
+  element('path',{d:rings.map(pts=>'M'+pts.join(' L')+'Z').join(' '),stroke:on?'#17f5c6':'#8cdcff',fill:on?'#12dbab':'#4fa3ff','fill-opacity':$('shade').checked?(on?.24:.09):0,'fill-rule':'evenodd','data-box':i})
+ })
+ if(!draft&&$('points').checked)r.polygon.forEach((ring,j)=>ring.forEach(([cx,cy],k)=>element('circle',{cx,cy,r:rad,fill:'white',stroke:'#005548','stroke-width':rad*.34,'data-ring':j,'data-point':k})))
+ if(draft){
+  element('polyline',{points:draft.join(' '),stroke:'#ffe273','stroke-width':rad*.6,fill:'none'})
+  for(let [cx,cy] of draft)element('circle',{cx,cy,r:rad,fill:'#ffe273'})
+ }
+ $('info').textContent=r.polygon.length?r.polygon.length+' đường viền · '+r.polygon.flat().length+' đỉnh':'Đang dùng khung chữ nhật'
+ $('reason').textContent=r.manual?'Đã hiệu chỉnh thủ công.':r.fallback?'Chưa đủ chắc chắn để tự tách nền. Giữ khung gốc.':'Đề xuất AI. Nhấn Sửa đa giác để hiện các đỉnh.'
+}
+function position(e){
+ let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+ return [Math.round(p.x),Math.round(p.y)]
+}
+svg.onpointerdown=e=>{
+ if(!data||!active()||e.button!==0)return
+ const p=position(e),d=e.target.dataset
+ if(draft){if(inside(p,active())){draft.push(p);render()}else msg('Hãy chọn điểm trong khung gốc.');return}
+ if(d.box!==undefined&&+d.box!==index){index=+d.box;render();return}
+ if(d.point===undefined&&d.box===undefined||!active().polygon.length)return
+ drag={start:p,old:clone(active()),j:+d.ring,k:+d.point}
+ svg.setPointerCapture(e.pointerId)
+}
+svg.onpointermove=e=>{
+ if(!drag)return
+ const p=position(e),r=clone(drag.old)
+ if(Number.isInteger(drag.k))r.polygon[drag.j][drag.k]=p
+ else r.polygon=r.polygon.map(ring=>ring.map(q=>q.map((v,i)=>v+p[i]-drag.start[i])))
+ if(r.polygon.flat().every(q=>inside(q,r))){data.regions[index]=r;render()}
+}
+function end(cancel){
+ if(!drag)return
+ const next=active();data.regions[index]=drag.old;drag=null
+ if(!cancel&&JSON.stringify(next)!==JSON.stringify(active()))change(next.polygon)
+ else render()
+}
+svg.onpointerup=()=>end(false);svg.onpointercancel=()=>end(true)
+svg.oncontextmenu=e=>{
+ e.preventDefault()
+ const d=e.target.dataset
+ if(d.point===undefined||draft)return
+ const copy=clone(active().polygon),j=+d.ring
+ if(copy[j].length>3)copy[j].splice(+d.point,1)
+ else if(copy.length>1)copy.splice(j,1)
+ else return msg('Đa giác cần ít nhất ba đỉnh.')
+ change(copy)
+}
+svg.ondblclick=e=>{
+ if(!data||!active()||draft||!active().polygon.length)return
+ const p=position(e),copy=clone(active().polygon)
+ let best=data.width/60,target
+ copy.forEach((ring,j)=>ring.forEach((a,k)=>{
+  const b=ring[(k+1)%ring.length],x=b[0]-a[0],y=b[1]-a[1]
+  const u=Math.min(1,Math.max(0,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y)))
+  const dist=Math.hypot(p[0]-a[0]-u*x,p[1]-a[1]-u*y)
+  if(dist<best){best=dist;target=[j,k]}
+ }))
+ if(target){copy[target[0]].splice(target[1]+1,0,p);change(copy)}
+}
+$('choose').onchange=e=>{index=+e.target.value;render()}
+$('shade').onchange=$('base').onchange=$('points').onchange=render
+$('zoom').onclick=()=>{zoom=!zoom;render()}
+$('undo').onclick=undo
+$('edit').onclick=()=>{$('points').checked=true;if(active().polygon.length){msg('Kéo một điểm trắng để sửa.');render()}else change([boxRing(active())])}
+$('rect').onclick=()=>change([])
+$('restore').onclick=()=>commit(clone(initial[index]))
+for(const id of ['draw','part'])$(id).onclick=()=>{draft=[];replace=id==='draw';msg('Chọn ba điểm trở lên, sau đó nhấn Khép vùng.');render()}
+$('cancel').onclick=()=>{draft=null;msg('');render()}
+$('close').onclick=()=>{$('points').checked=true;change(replace?[draft]:[...active().polygon,draft])}
+$('save').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ link.download='polygon-review.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+$('open').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{if(file.size>64000000)throw Error();load(JSON.parse(await file.text()))}
+ catch{msg('Không mở được dữ liệu. Hãy chọn tệp JSON của bộ thử đa giác.')}
+ e.target.value=''
+}
+render()
+const fixture=JSON.parse($('fixture').textContent)
+if(fixture)load(fixture)
+else msg('Mở tệp JSON từ bộ thử đa giác để bắt đầu.')
+</script>
+</html>

@@ -1,0 +1,10 @@
+{
+  "environment": "JSDOM; no visual contrast/layout validation",
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "aria-prohibited-attr",
+      "impact": "serious"
+    }
+  ]
+}

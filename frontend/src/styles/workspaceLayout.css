@@ -1,0 +1,276 @@
+/* ===== workspaceLayout.css : retained cascade section ===== */
+/* One document scroll per screen. Keep image coordinates and business rules intact. */
+.app-shell {
+  --workspace-sidebar:248px;
+  --workspace-gutter:26px;
+  --workspace-header:62px;
+}
+html { scroll-padding-top:130px; }
+.app-shell .portal-main .warehouse-app .review-tab-grid {
+  align-items:start;
+}
+.app-shell .portal-main .warehouse-app .review-tab-grid > .card,
+.app-shell .portal-main .warehouse-app .review-tab-grid > .image-card,
+.app-shell .portal-main .warehouse-app .review-tab-grid > #boxes {
+  height:auto;
+  max-height:none;
+  min-height:0;
+  overflow:visible;
+  scrollbar-gutter:auto;
+}
+.app-shell .portal-main .warehouse-app .inspector-scroll {
+  height:auto;
+  max-height:none;
+  overflow:visible;
+  flex:none;
+  padding-right:0;
+  scrollbar-gutter:auto;
+}
+.app-shell .portal-main .warehouse-app .review-tab-grid .box-list {
+  max-height:none;
+  overflow:visible;
+}
+.app-shell .portal-main .warehouse-app .review-media > svg {
+  max-height:none;
+  min-height:0;
+  height:auto;
+}
+.app-shell .portal-main .warehouse-app .review-tab-grid > .card > .card-heading {
+  position:sticky;
+  top:var(--workspace-header);
+  z-index:12;
+  background:#fff;
+  padding:12px 0;
+  margin-top:0;
+  box-shadow:none;
+}
+.app-shell .portal-main .warehouse-app #panel-review {
+  padding-bottom:var(--review-action-space,180px);
+}
+.app-shell .portal-main .warehouse-app #panel-review :is(button,input,select,textarea,summary) {
+  scroll-margin-top:125px;
+  scroll-margin-bottom:190px;
+}
+.app-shell .portal-main .warehouse-app .review-primary-actions {
+  position:fixed;
+  left:calc(var(--workspace-sidebar) + var(--workspace-gutter));
+  right:var(--workspace-gutter);
+  bottom:12px;
+  z-index:35;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  padding:12px 16px;
+  margin:0;
+  border:1px solid #cbd9e9;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 3px 20px #173d671c;
+}
+.app-shell .portal-main .warehouse-app .review-action-status {
+  flex:1 1 200px;
+  min-width:0;
+}
+.app-shell .portal-main .warehouse-app .review-save-state {
+  display:block;
+  margin-bottom:3px;
+  font-size:12px;
+  color:#385674;
+}
+.app-shell .portal-main .warehouse-app .review-action-buttons {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:0;
+}
+.app-shell .portal-main .warehouse-app .review-preparation-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.app-shell .portal-main .warehouse-app .review-action-buttons button {
+  min-height:40px;
+  white-space:nowrap;
+}
+/* Natural-height content: a table may scroll horizontally, never inside a tall box. */
+.app-shell .portal-main :is(.catalog-table,.account-table) {
+  max-height:none;
+  height:auto;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+.app-shell .portal-main :is(.support-list,.support-ticket-list,.support-messages) {
+  max-height:none;
+  height:auto;
+  overflow:visible;
+  overscroll-behavior:auto;
+}
+.app-shell .portal-main .support-conversation .conversation-heading {
+  position:sticky;
+  top:var(--workspace-header);
+  z-index:10;
+  padding-top:12px;
+  background:#fff;
+}
+.app-shell .portal-main .warehouse-app .camera-panel .camera-media { max-height:none; }
+@media(min-width:1700px) {
+  .app-shell { --workspace-gutter:34px; }
+}
+@media(max-width:1250px) {
+  .app-shell { --workspace-sidebar:220px; --workspace-gutter:20px; }
+}
+@media(max-width:900px) {
+  .app-shell { --workspace-sidebar:0px; --workspace-header:61px; }
+}
+@media(max-width:650px) {
+  .app-shell { --workspace-gutter:12px; }
+  .app-shell .portal-main .warehouse-app .review-primary-actions {
+    bottom:8px;
+    padding:10px;
+    gap:8px;
+  }
+  .app-shell .portal-main .warehouse-app .review-action-status { flex-basis:100%; }
+  .app-shell .portal-main .warehouse-app .review-action-buttons { width:100%; gap:8px; }
+  .app-shell .portal-main .warehouse-app .review-preparation-actions {
+    flex:1 1 100%;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .app-shell .portal-main .warehouse-app .review-action-buttons > button { width:100%; }
+  .app-shell .portal-main .warehouse-app .review-action-buttons button { min-height:42px; }
+}
+/* Keep section headings available while long lists use the document scroll. */
+.app-shell .portal-main .warehouse-app .card > .card-heading {
+  position:sticky;
+  top:var(--workspace-header);
+  z-index:12;
+  background:#fff;
+  padding-block:12px;
+}
+.app-shell .portal-main .warehouse-app .image-card .editor-toolbar {
+  position:sticky;
+  top:calc(var(--workspace-header) + 60px);
+  z-index:11;
+  background:#fff;
+  padding-block:6px;
+}
+.app-shell .portal-main .support-list-tools {
+  position:sticky;
+  top:var(--workspace-header);
+  z-index:11;
+  background:#fff;
+}
+@media(max-height:520px) {
+  /* A fixed footer must not consume the whole work area in a short landscape window. */
+  .app-shell .portal-main .warehouse-app .review-primary-actions {
+    position:static;
+    margin-top:16px;
+  }
+  .app-shell .portal-main .warehouse-app #panel-review { padding-bottom:0; }
+}
+@media(min-width:721px) {
+  .app-shell .portal-main .warehouse-app .review-tab-grid > .card.review-card-pinned {
+    position:sticky;
+    top:calc(var(--workspace-header) + 8px);
+    align-self:start;
+  }
+}
+/* Feedback occupies its own row, never covering a title or a control. */
+.app-shell .portal-main .warehouse-app .transient-notice {
+  position:static;
+  top:auto;
+  right:auto;
+  max-width:none;
+  margin:0 0 12px;
+  box-shadow:none;
+}
+
+/* Keep the final confirmation beside its commit action, after save/check. */
+.app-shell .portal-main .warehouse-app .review-record-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  padding-left:14px;
+  border-left:1px solid #dbe5f1;
+  min-width:0;
+}
+.app-shell .portal-main .warehouse-app .review-count-confirmation {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  max-width:230px;
+  font-size:14px;
+  font-weight:400;
+  line-height:1.45;
+}
+.app-shell .portal-main .warehouse-app .review-count-confirmation input {
+  flex:0 0 auto;
+  width:18px;
+  height:18px;
+  margin:0;
+}
+@media(max-width:650px) {
+  .app-shell .portal-main .warehouse-app .review-record-actions {
+    flex:1 1 100%;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+    border-left:0;
+    border-top:1px solid #dbe5f1;
+    padding:10px 0 0;
+  }
+  .app-shell .portal-main .warehouse-app .review-count-confirmation { max-width:none; }
+}
+@media(max-width:380px) {
+  .app-shell .portal-main .warehouse-app .review-record-actions { grid-template-columns:1fr; }
+  .app-shell .portal-main .warehouse-app .review-record-actions > button { width:100%; }
+}
+
+/* Keep comparison proportional to the selected unit, never one tall editor per unit. */
+.app-shell .portal-main .warehouse-app .comparison-selection-nav {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;
+}
+.app-shell .portal-main .warehouse-app .comparison-selection-nav > span {
+  flex:1 1 180px;font-size:12px;color:var(--portal-muted,#61738b);
+}
+.app-shell .portal-main .warehouse-app .comparison-selection-nav button { min-height:34px; }
+.app-shell .portal-main .warehouse-app .comparison-total { border-top:1px solid #dce5ef;padding-top:12px; }
+.app-shell .portal-main .warehouse-app .review-tab-grid .box-list {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+}
+.app-shell .portal-main .warehouse-app .review-tab-grid .box-item { min-width:0; }
+.app-shell .portal-main .warehouse-app .review-tab-grid .unit-item-text small {
+  display:block;overflow-wrap:anywhere;
+}
+.app-shell .portal-main .warehouse-app .image-card .review-media > svg {
+  max-height:var(--review-media-height, max(180px,calc(var(--review-available-height, 680px) - 300px)));
+  height:auto;min-height:0;flex:none;
+}
+.app-shell .portal-main .warehouse-app .image-card .review-media { flex:none; }
+.app-shell .portal-main .warehouse-app .session-create-block {
+  margin-top:16px;padding-top:14px;border-top:1px solid #dce5ef;
+}
+.app-shell .portal-main .warehouse-app .session-create-block h3 { margin:0 0 8px;font-size:16px; }
+.app-shell .portal-main .warehouse-app .session-create-reason { font-size:13px;line-height:1.6;margin:0 0 12px;color:#61738b; }
+.app-shell .portal-main .warehouse-app .session-create-reason.available { color:#236449; }
+.app-shell .portal-main .warehouse-app .session-create-form { display:grid;gap:10px; }
+.app-shell .portal-main .warehouse-app .session-create-form label { display:grid;gap:6px;font-size:13px; }
+.app-shell .portal-main .warehouse-app .session-create-form input { width:100%;min-width:0; }
+.app-shell .portal-main .warehouse-app .session-create-form button { justify-self:start; }
+.app-shell .portal-main .warehouse-app .session-create-block .text-button { margin-top:12px;white-space:normal;text-align:left; }
+@media (max-width:1100px) {
+  .app-shell .portal-main .warehouse-app .review-tab-grid .box-list { grid-template-columns:1fr; }
+}
+@media (max-width:720px), (max-height:520px) {
+  .app-shell .portal-main .warehouse-app .image-card .review-media > svg { max-height:none; }
+}
+
+.app-shell .portal-main .warehouse-app .review-tab-grid.image-expanded .image-card .review-media > svg { max-height:none; }
+
+

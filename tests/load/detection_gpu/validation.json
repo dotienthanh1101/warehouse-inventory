@@ -1,0 +1,43 @@
+{
+  "scope": "NFR-06 real capture queue/GPU measurement tool with recorded camera frame",
+  "unit_tests_passed": 10,
+  "integration": {
+    "engine": "PostgreSQL-compatible PGlite, actual project FastAPI/Uvicorn/queue/SQLite/image encoding; synthetic inference and CUDA counters for harness validation",
+    "accepted": 8,
+    "rejected_full": 2,
+    "completed_including_recovery": 9,
+    "failed": 0,
+    "cross_tenant_or_result_errors": [],
+    "idempotent_request": true,
+    "second_request_while_busy_status": 409,
+    "single_worker": true,
+    "queue_recovery": true,
+    "inventory_rows_written": 0,
+    "cleanup_complete": true,
+    "original_application_sources_changed": false,
+    "live_storage_fixture_changed": false
+  },
+  "native_gpu_result": "Pending execution on user RTX 3050; no GPU inference executed in tool-development container.",
+  "native_windows_confirmed": false,
+  "application_files_replaced": [],
+  "guards": [
+    "Backend baseline hashes required.",
+    "Test worker refuses startup without private control file and matching isolated DB/storage.",
+    "Only marked temporary DB can be removed.",
+    "SQLite inspection opens explicit isolated files in read-only mode."
+  ],
+  "limitations": [
+    "Recorded frame replaces IP-camera transport in the test process only.",
+    "Gate pauses admission phase to make eight-task boundary reproducible; queue wait includes this pause.",
+    "Inference tested in this tool is Grounding DINO capture analysis, not DINOv2/LoFTR comparison.",
+    "PyTorch VRAM allocation/reservation counters exclude other device allocations.",
+    "Not 100 simultaneous GPU jobs or Internet/production acceptance."
+  ],
+  "file_sha256": {
+    "README_VI.md": "b18471fedc1be564e336db716e5d5a75e9e1e48aa8b79262aab9eaaec4204034",
+    "isolation.py": "5d590112e36f916c35965b4616f2260b8117026dc95036dc16017f566f799e4c",
+    "baseline.json": "08934d2cae0caab568705eb90a161f1e340c4074001727977f436bd1467a573f",
+    "run.py": "5372fd90bbd9fad83dc7b803b997cd9fb0b204524df53ff3fcc93290c79b185b",
+    "worker.py": "70082786e612b03e6df7c06e70fe7aee4c9244c47f3f95d1831f268a3d00cc6a"
+  }
+}

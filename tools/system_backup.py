@@ -32,7 +32,7 @@ def ensure_offline():
 
 
 def authorize(connection, username):
-    from backend.app.auth_store import verify_password
+    from backend.app.auth.auth_store import verify_password
     password = getpass.getpass('Mat khau admin WEBSITE: ')
     row = connection.execute("SELECT user_id,password_hash FROM auth_users WHERE username=%s AND role='admin' AND is_active=TRUE",
                              (username.strip().lower(),)).fetchone()
@@ -70,7 +70,7 @@ def restore_new(backup, destination, connection, database_url, project=PROJECT):
         if database == manifest['source_database']:
             raise ValueError('Database khôi phục phải có tên khác database nguồn trong backup.')
         connection.execute('SET LOCAL search_path TO public')
-        connection.execute(schemas())
+        connection.execute(schemas(postgres))
         counts = restore_rows(connection, 'public', postgres)
         if counts != {key: len(rows) for key, rows in postgres['tables'].items()}:
             raise ValueError('Số dòng PostgreSQL khôi phục không khớp.')
@@ -146,8 +146,8 @@ def main():
             print('CẢNH BÁO: bản sao có ảnh lịch sử đã thiếu từ trước; chưa khôi phục đủ bằng chứng.')
         print('Kết quả: ' + str(args.destination.resolve() / 'RESTORE_COMPLETE.json'))
         return
-    from backend.app.auth_settings import load_settings
-    from backend.app.warehouse_scope import STORAGE_ROOT
+    from backend.app.auth.auth_settings import load_settings
+    from backend.app.core.warehouse_scope import STORAGE_ROOT
     settings = load_settings()
     with psycopg.connect(settings.database_url, row_factory=dict_row, connect_timeout=10) as connection:
         actor = authorize(connection, args.admin)

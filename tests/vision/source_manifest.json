@@ -1,0 +1,68 @@
+{
+  "format": "warehouse-cv-acceptance-source-v1",
+  "files": {
+    "backend/app/vision/box_analysis.py": [
+      "9678cede18157a6b0ff7e29db25183e44ea8ecdbefa040847f9d982b49304462"
+    ],
+    "backend/app/vision/package_surface.py": [
+      "6cfba171a2788b4d541e4c315c5dd589df7200f8fd91c5f00200f5f69b159aac"
+    ],
+    "backend/app/comparison/visual_similarity.py": [
+      "c8f9dbd234533fd14a1ebd412779e5e06a61a4f3cfff8cd0a2845f66bf92091c",
+      "640c29783d36e95aba77d1490ac399f7475fff68b60ff7dc6199af1b81526418",
+      "62ca140d234de2f7c4d43e41dc9dab4beab6ac51b65388100d4d81acc3820ad8"
+    ],
+    "backend/app/comparison/duplicate_check.py": [
+      "911d5a5d6ae32e51b9ef5b9f1a6f70d4ea98550160b7a2a0397367731c993002",
+      "017fee586895e4dfb094756b8c2469ba4407572d40246dde44b85d884dfc4e82",
+      "28c99ba5ff2a64ca76c2f6c33e6aac6004b95db513b5124395906697a2f5e3ed"
+    ],
+    "backend/app/comparison/duplicate_repository.py": [
+      "702b3697120b4bbc604d43c44ec0a95cda15e7dfb98cf66a69202f7971b1d654",
+      "e4e2cb5e4ebadc45ebbf94eee00963ee024e29cfc311d6618a6a3a796a0ef5b4",
+      "e92f77489b15ab1560916d297a46e47372ffe4b5b21deeece6006f0ac2d56eb9",
+      "6fbfe00bbeff4ce9635cd366dfde8b00399d6f825975211509b8669760a91152"
+    ],
+    "backend/app/comparison/occlusion_evidence.py": [
+      "9f168b40ac3c141b1b2b9d42e766be3cd2cab99a16d9f5e8795e27310f97c84d"
+    ],
+    "backend/app/vision/proposal_review_candidate.py": [
+      "14ca2ae94f0e6cff90c9b3398b88593e3dc1486d89975419dae4cf402f401338"
+    ],
+    "backend/app/vision/proposal_review_policy.py": [
+      "de83ee58b80d85886ac4b9545fb3d9c249c57f9cba014d8960bdcf085aec661b"
+    ],
+    "backend/app/inventory/box_inventory_service.py": [
+      "f3556fd07c24f1aff4282f07ab18934754ab7d3457aabf9cf6fe9338fec694a8",
+      "66f47a214b77005fdb77380baf5287c38439d2c0afac7016aca2769512a53c63"
+    ],
+    "backend/app/vision/optimized/__init__.py": [
+      "0157ff2adf281976fbaa95d9546cb630e3a47abd44bc9212b172c4661648d3e7"
+    ],
+    "backend/app/vision/optimized/detector.py": [
+      "0450515c3374c910d5e6d9aa20fb3602609e3613f051050d40b7f799bdb88d71",
+      "0bf23f9c04c0313622e1971ddbfb744875838d8211ca0e2ab101adb7af49ebd6"
+    ],
+    "backend/app/vision/optimized/features.py": [
+      "c46299b91f44b10e4d40664002092107028ec21e9762cf361e5078888bf9bcab"
+    ],
+    "backend/app/vision/optimized/markers.py": [
+      "53e56dddc088f9a7466e536b1d7d3792fbe68c7997640019002c5b2461271e47"
+    ],
+    "backend/app/vision/optimized/preview.py": [
+      "96f59e601393db2a8cdd0876a53f81094c43466805ef2405fd6906d1085aa795"
+    ],
+    "backend/app/vision/optimized/regions.py": [
+      "9981c4250f54d51b031584b1fb81361bb86f173edfa22faa26f5293a386bf397"
+    ],
+    "backend/app/vision/optimized/runtime.py": [
+      "6242fe272bea8e4b22edf7b96102f3975d3d53024f7480aa47d100ea9afb1b5b",
+      "822da6635fd56ed8b6bc1cacaf9dec6aa8981c930a24bea9f8e86023b7df0998"
+    ],
+    "backend/app/inventory/review_api.py": [
+      "bd053de0d13c9c8dca0464135b0c14f95b3b11434cdede8b7bd177bfc5514894"
+    ]
+  },
+  "policy": "Use installed source unchanged; reject unknown source; no threshold tuning.",
+  "revision": "inventory-20261216-capture-latency"
+}

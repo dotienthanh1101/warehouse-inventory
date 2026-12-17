@@ -1,0 +1,132 @@
+/* ===== workspaceSpacing.css : retained cascade section ===== */
+/* Spacing only: no global button layout changes, hidden panels or camera animation. */
+.app-shell {
+  --space-inline:8px;
+  --space-field:12px;
+  --space-section:16px;
+  --space-card:20px;
+  --workspace-gutter:24px;
+}
+.app-shell .portal-content { padding:20px var(--workspace-gutter) 24px; }
+.app-shell .portal-topbar { padding-inline:var(--workspace-gutter); }
+.app-shell .portal-sidebar { padding-block:20px 16px; }
+.app-shell .portal-sidebar .sidebar-brand { margin-bottom:16px; }
+.app-shell .portal-sidebar .workspace-chip { margin-bottom:16px; }
+.app-shell .portal-sidebar .nav-caption { margin-bottom:10px; }
+.app-shell .portal-sidebar .sidebar-nav { gap:4px; }
+.app-shell .portal-sidebar .sidebar-nav button { min-height:44px;padding-block:10px; }
+.app-shell .portal-sidebar .sidebar-nav button:last-child { margin-top:12px; }
+.app-shell .portal-sidebar .sidebar-footnote { margin-top:12px; }
+
+/* A grid gap supplies the space once; children do not add another margin. */
+.app-shell .portal-content .dashboard-page { gap:var(--space-section); }
+.app-shell .portal-content .dashboard-page > :is(.workspace-page-heading,.workspace-metrics,.metric-grid,.server-storage,.dashboard-grid,.recent-days) { margin-block:0; }
+.app-shell .portal-content :is(.workspace-page-heading,.page-heading) { margin:0 0 16px;gap:12px; }
+.app-shell .portal-content :is(.workspace-page-heading,.page-heading) h1 { margin-block:0; }
+.app-shell .portal-content :is(.workspace-page-heading,.page-heading) > div > p:last-child { margin-top:6px; }
+.app-shell .portal-content .dashboard-page .workspace-camera-status { margin:0;gap:8px; }
+.app-shell .portal-content :is(.workspace-metrics,.metric-grid) { gap:12px;margin-bottom:16px; }
+.app-shell .portal-content :is(.workspace-metric,.metric-card) { padding:16px;min-height:120px;row-gap:6px;align-content:start; }
+.app-shell .portal-content .session-reference-metric { padding:16px; }
+.app-shell .portal-content .session-reference-heading { margin-bottom:8px; }
+.app-shell .portal-content .dashboard-grid { gap:16px;align-items:start; }
+.app-shell .portal-content :is(.dashboard-chart,.workflow-card,.recent-days,.server-storage) { padding:20px; }
+.app-shell .portal-content .card-title { margin-bottom:12px;gap:12px; }
+.app-shell .portal-content .card-title :is(h2,p) { margin-block:0; }
+.app-shell .portal-content .card-title .eyebrow { margin-bottom:5px; }
+.app-shell .portal-content .workflow-card > .muted { margin:0 0 8px; }
+.app-shell .portal-content .workflow-link { padding-block:12px;gap:10px; }
+.app-shell .portal-content .workflow-link small { margin-top:3px; }
+.app-shell .portal-content .recent-day-grid { gap:12px; }
+.app-shell .portal-content .support-overview { margin:0; }
+.app-shell .portal-content .support-overview > div { padding-block:12px; }
+.app-shell .portal-content .account-donut-layout { gap:20px;padding-block:10px; }
+.app-shell .portal-content .server-storage-grid { gap:12px;margin-block:16px; }
+.app-shell .portal-content .server-storage-grid > div { padding:14px; }
+
+/* The percentage remains readable without becoming another full-height card. */
+.app-shell .portal-content .weekly-stock .previous-day-summary { padding:10px 12px;margin-bottom:12px; }
+.app-shell .portal-content .weekly-stock .comparison-metric { display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:3px;align-items:center; }
+.app-shell .portal-content .weekly-stock .comparison-metric > strong { grid-column:1;grid-row:1 / span 2; }
+.app-shell .portal-content .weekly-stock .comparison-metric > span { grid-column:2;grid-row:1; }
+.app-shell .portal-content .weekly-stock .comparison-metric > small { grid-column:2;min-width:0; }
+.app-shell .portal-content .weekly-stock .comparison-metric > small:last-child { grid-column:1 / -1; }
+.app-shell .portal-content .weekly-stock-toolbar { margin:0 0 28px;gap:8px; }
+.app-shell .portal-content .weekly-stock-detail { margin-top:12px; }
+
+/* User workflows: one content gutter and one consistent card separation. */
+.app-shell .portal-content .warehouse-app .tab-intro { margin:0 0 16px;gap:12px; }
+.app-shell .portal-content .warehouse-app .tab-intro :is(h1,h2) { margin-block:0; }
+.app-shell .portal-content .warehouse-app .tab-intro p { margin-top:6px; }
+.app-shell .portal-content .warehouse-app :is(.camera-tab-grid,.review-tab-grid,.session-tab-grid,.catalog-grid) { gap:16px; }
+.app-shell .portal-content .warehouse-app :is(.card,.context-card) { padding:20px;margin-bottom:16px; }
+.app-shell .portal-content .warehouse-app :is(.camera-tab-grid,.review-tab-grid,.session-tab-grid,.catalog-grid) > .card,
+.app-shell .portal-content .warehouse-app .session-controls > .card { margin:0; }
+.app-shell .portal-content .warehouse-app .session-controls { gap:16px; }
+.app-shell .portal-content .warehouse-app .card-heading { margin-bottom:12px;padding-bottom:12px; }
+.app-shell .portal-content .warehouse-app .context-selectors { gap:12px; }
+.app-shell .portal-content .warehouse-app .session-tab-grid .card-heading { margin-bottom:12px;padding-bottom:12px; }
+.app-shell .portal-content .warehouse-app .catalog-form label { margin-block:12px 0;gap:6px; }
+.app-shell .portal-content .warehouse-app :is(.catalog-filters,.catalog-actions,.actions) { gap:8px; }
+.app-shell .portal-content .warehouse-app :is(.catalog-filters,.review-contextbar) { margin-bottom:12px; }
+.app-shell .portal-content .warehouse-app .card > p { margin-block:10px; }
+.app-shell .portal-content .warehouse-app .stock-table-wrap :is(th,td) { padding-block:10px!important; }
+.app-shell .portal-content .warehouse-app :is(.report-export,.report-trace) { padding:16px;margin-block:16px; }
+.app-shell .portal-content .warehouse-app .inventory-pagination { margin-top:12px;padding-top:10px;gap:8px 12px; }
+.app-shell .portal-content .warehouse-app .app-footer { margin-top:16px;padding-top:12px; }
+.app-shell .portal-content .image-task-panel { margin-block:12px;padding:12px 16px;gap:12px; }
+
+/* Administration: account list, account actions, quotas and read-only warehouse history. */
+.app-shell .portal-content .account-admin { max-width:none;margin:0;padding:20px; }
+.app-shell .portal-content .account-admin-heading { gap:12px; }
+.app-shell .portal-content .account-admin-heading :is(.eyebrow,.account-kicker) { margin:0 0 5px; }
+.app-shell .portal-content .account-admin-heading > div > p:last-child { margin:6px 0 0; }
+.app-shell .portal-content .admin-filters { margin-top:16px;gap:12px; }
+.app-shell .portal-content .account-table { margin-top:12px; }
+.app-shell .portal-content .account-admin :is(th,td) { padding-block:10px; }
+.app-shell .portal-content :is(.admin-row-actions,.admin-pagination) { gap:8px; }
+.app-shell .portal-content .admin-pagination { margin-block:12px; }
+.app-shell .portal-content :is(.admin-detail,.admin-warehouse-section) { margin-block:16px;padding:16px; }
+.app-shell .portal-content .admin-meta { margin-block:12px;gap:8px 16px; }
+.app-shell .portal-content .admin-meta > div { padding-block:8px; }
+.app-shell .portal-content :is(.admin-action,.admin-temporary,.storage-admin,.account-overview) { margin-block:16px;padding:16px; }
+.app-shell .portal-content :is(.admin-action,.admin-temporary) label { gap:6px;margin-bottom:12px; }
+.app-shell .portal-content .admin-warehouse-metrics { gap:12px;margin-block:16px; }
+.app-shell .portal-content .admin-warehouse-metrics > div { padding:12px;gap:6px; }
+.app-shell .portal-content .admin-warehouse-tabs { margin:16px 0 12px;gap:8px; }
+.app-shell .portal-content .admin-warehouse-section h3 { margin:16px 0 8px; }
+.app-shell .portal-content .admin-evidence-grid { gap:16px; }
+
+/* Shared support and account screens preserve labels, fields and action order. */
+.app-shell .portal-content .support-layout { gap:16px; }
+.app-shell .portal-content :is(.support-list-tools,.support-ticket) { padding:12px; }
+.app-shell .portal-content .support-conversation { padding:20px;min-height:320px; }
+.app-shell .portal-content .conversation-empty { min-height:220px; }
+.app-shell .portal-content .conversation-heading { gap:12px;margin-bottom:12px;padding-bottom:12px; }
+.app-shell .portal-content .conversation-heading h2 { margin-bottom:6px; }
+.app-shell .portal-content .support-messages { gap:12px;padding-block:12px; }
+.app-shell .portal-content .support-state-actions { gap:8px;margin-block:12px; }
+.app-shell .portal-content .reply-form { gap:10px;padding-top:12px;margin-top:12px; }
+.app-shell .portal-content .portal-form { gap:12px; }
+.app-shell .portal-content .portal-form label { gap:6px; }
+.app-shell .portal-content .account-card { padding:20px; }
+.app-shell .portal-content .account-card label { margin-top:12px;gap:6px; }
+.app-shell .portal-content .account-card .account-primary { margin-top:16px; }
+.app-shell .portal-content .recovery-email-panel { padding:20px; }
+.app-shell .portal-content .recovery-email-panel h1 { margin-block:0 8px; }
+.app-shell .portal-content :is(.recovery-email-panel,.account-card) .form-note { margin-block:10px; }
+
+@media(max-width:1250px) { .app-shell { --workspace-gutter:20px; } }
+@media(max-width:650px) {
+  .app-shell { --workspace-gutter:12px; }
+  .app-shell .portal-content { padding-block:16px 20px; }
+  .app-shell .portal-content :is(.workspace-metrics,.metric-grid) { gap:10px; }
+  .app-shell .portal-content :is(.workspace-metric,.metric-card) { padding:14px 12px;min-height:116px; }
+  .app-shell .portal-content .session-reference-metric { padding:14px 12px; }
+  .app-shell .portal-content :is(.dashboard-chart,.workflow-card,.recent-days,.server-storage,.support-conversation,.account-admin,.recovery-email-panel,.account-card) { padding:16px; }
+  .app-shell .portal-content .warehouse-app :is(.card,.context-card) { padding:16px; }
+  .app-shell .portal-content .weekly-stock .comparison-metric { column-gap:10px; }
+  .app-shell .portal-content .weekly-stock .comparison-metric > small { overflow-wrap:anywhere; }
+  .app-shell .portal-content .workflow-link { padding-block:10px; }
+}
+

@@ -1,0 +1,12 @@
+# Observed Windows environment (docs/environment_snapshot.json).
+# Install the matching PyTorch CUDA wheels separately; do not replace working .venv.
+numpy==2.5.3
+opencv-python==5.0.0.93
+pillow==12.3.0
+transformers==4.57.1
+kornia==0.8.3
+huggingface_hub==0.36.2
+safetensors==0.8.0
+truststore==0.10.5
+# torch==2.8.0+cu128
+# torchvision==0.23.0+cu128

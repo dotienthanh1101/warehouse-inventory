@@ -1,0 +1,39 @@
+/* ===== weeklyStock.css : retained cascade section ===== */
+.weekly-stock { min-width:0; }
+.weekly-stock-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 34px; }
+.weekly-stock-toolbar p { margin:0;font-size:13px; }
+.weekly-stock-toolbar button { display:inline-flex;align-items:center;gap:6px; }
+.weekly-stock-placeholder { min-height:220px;display:grid;place-content:center;text-align:center; }
+.weekly-stock-plot { position:relative;min-width:0;height:306px;padding-left:54px; }
+.weekly-stock-unit { position:absolute;top:-27px;left:0;font-size:11px;color:#60728b; }
+.weekly-stock-grid { position:absolute;top:0;bottom:66px;left:54px;right:0; }
+.weekly-stock-grid>div { position:absolute;left:0;right:0;border-top:1px solid var(--border-default,#dce5f0); }
+.weekly-stock-grid>div>span { position:absolute;right:calc(100% + 9px);transform:translateY(-50%);font-size:11px;color:#60728b;white-space:nowrap; }
+.weekly-stock-columns { position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:minmax(0,1fr);height:100%;gap:8px; }
+.app-shell .warehouse-app #panel-dashboard .weekly-stock-column { border:0;border-radius:6px;background:transparent;box-shadow:none;padding:0 3px;min-width:0;color:var(--text-primary,#18334e);display:grid;grid-template-rows:minmax(0,1fr) 25px 41px;align-items:stretch;justify-content:normal;gap:0;height:100%;min-height:0;box-sizing:border-box;appearance:none;cursor:pointer;text-align:center; }
+.app-shell .warehouse-app #panel-dashboard .weekly-stock-column:hover,.app-shell .warehouse-app #panel-dashboard .weekly-stock-column[aria-pressed=true] { background:#2266cf09; }
+.app-shell .warehouse-app #panel-dashboard .weekly-stock-column:focus-visible { outline:2px solid var(--portal-blue,#2563eb);outline-offset:3px; }
+.weekly-stock-bar-area { position:relative;display:block;min-width:0;min-height:0; }
+.weekly-stock-bar { display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,42px);background:var(--portal-blue,#2563eb);border-radius:5px 5px 0 0;min-height:2px; }
+.weekly-stock-column:not(.closed) .weekly-stock-bar { background:transparent;border-bottom:2px dashed #9cabbd;border-radius:0; }
+.weekly-stock-column.error .weekly-stock-bar { border-color:#b36d20; }
+.weekly-stock-value { position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;line-height:1.2;color:var(--text-primary,#18334e);white-space:nowrap; }
+.weekly-stock-date { align-self:center;font-size:12px;font-weight:500;white-space:nowrap; }
+.weekly-stock-day-state { font-size:10px;line-height:1.3;color:#60728b;overflow-wrap:anywhere;padding-top:2px; }
+.weekly-stock-detail { margin:16px 0 8px;padding:10px 12px;border:1px solid var(--border-default,#dce5f0);border-radius:8px;background:#f7faff;font-size:13px; }
+.weekly-stock-detail strong { font-weight:600; }
+.weekly-stock-note { margin-bottom:0; }
+@media(max-width:650px) {
+ .weekly-stock-plot { height:280px;padding-left:40px; }
+ .weekly-stock-grid { left:40px; }
+ .weekly-stock-columns { gap:3px; }
+ .app-shell .warehouse-app #panel-dashboard .weekly-stock-column { padding:0 1px; }
+ .weekly-stock-value { font-size:11px; }
+ .weekly-stock-date { font-size:10px; }
+ .weekly-stock-day-state { font-size:9px; }
+ .weekly-stock-grid>div>span { font-size:10px;right:calc(100% + 5px); }
+}
+
+.app-shell .warehouse-app #panel-dashboard .weekly-stock-toolbar button { background:transparent;border:0;color:var(--portal-blue,#2563d9);box-shadow:none; }
+
+

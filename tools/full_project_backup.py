@@ -18,7 +18,7 @@ PROJECT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(PROJECT));sys.path.insert(0,str(PROJECT/'tools'))
 import psycopg
 from psycopg.rows import dict_row
-from backup_core import create_backup,restore_check,file_sha,encode,reject_link
+from backup_core import columns,create_backup,restore_check,file_sha,reject_link
 from check_system_backup import load_missing_report
 from system_backup import authorize,ensure_offline,private_json
 from full_backup_crypto import encrypt,decrypt,safe_name
@@ -32,10 +32,21 @@ def info(path):
     value=path.stat();return value.st_size,value.st_mtime_ns,value.st_ino,value.st_dev
 
 
+def changed_source(name, detail):
+    return ValueError(
+        f'Nguồn sao lưu {detail}: {name}. '
+        'Giữ nguyên thư mục dự án, không sửa hoặc xóa file trong lúc sao lưu, rồi chạy lại. '
+        'File đã xóa trước khi chạy không cần tạo lại.'
+    )
+
+
 def inventory(root,prefix,project=False,model=False):
     root=Path(root).resolve();result={}
     if not root.exists():return result
-    def unreadable(error):raise error
+    def unreadable(error):
+        if isinstance(error, FileNotFoundError):
+            raise changed_source(error.filename or prefix, 'biến mất trong lúc quét') from error
+        raise error
     for folder,dirs,files in os.walk(root,followlinks=False,onerror=unreadable):
         parent=Path(folder)
         for name in list(dirs):
@@ -46,14 +57,38 @@ def inventory(root,prefix,project=False,model=False):
         for name in files:
             if name.endswith(('.pyc','.pyo')):continue
             path=parent/name
-            if model and path.is_symlink():
-                actual=path.resolve()
-                if not actual.is_relative_to(root):raise ValueError('Liên kết mô hình nằm ngoài cache được chọn.')
-            else:reject_link(path);actual=path
-            if not stat.S_ISREG(actual.stat().st_mode):raise ValueError('Không sao lưu file thiết bị/pipe: '+str(path))
             key=prefix+'/'+path.relative_to(root).as_posix();safe_name(key)
-            result[key]=(actual,info(actual))
+            try:
+                if model and path.is_symlink():
+                    actual=path.resolve()
+                    if not actual.is_relative_to(root):raise ValueError('Liên kết mô hình nằm ngoài cache được chọn.')
+                else:reject_link(path);actual=path
+                if not stat.S_ISREG(actual.stat().st_mode):raise ValueError('Không sao lưu file thiết bị/pipe: '+str(path))
+                result[key]=(actual,info(actual))
+            except FileNotFoundError as error:
+                raise changed_source(key, 'biến mất trong lúc quét') from error
     return result
+
+
+def copy_source(name, source, before, target):
+    try:
+        if info(source)!=before:raise changed_source(name, 'đã thay đổi trước khi sao chép')
+        src=source.open('rb')
+    except FileNotFoundError as error:
+        raise changed_source(name, 'biến mất trước khi sao chép') from error
+    with src,target.open('xb') as dst:shutil.copyfileobj(src,dst,1024*1024)
+    try:
+        if info(source)!=before:raise changed_source(name, 'đã thay đổi khi sao chép')
+    except FileNotFoundError as error:
+        raise changed_source(name, 'biến mất khi sao chép') from error
+
+
+def assert_same_inventory(before, after):
+    for name in before:
+        if name not in after:raise changed_source(name, 'đã bị xóa hoặc di chuyển')
+        if before[name]!=after[name]:raise changed_source(name, 'đã thay đổi')
+    for name in after:
+        if name not in before:raise changed_source(name, 'được thêm trong lúc sao lưu')
 
 
 def model_sources():
@@ -90,9 +125,15 @@ def make_full(connection,project,storage,settings,password,actor,output_root,kno
     ensure_offline()
     project=Path(project).resolve();storage=Path(storage).resolve();output_root=Path(output_root).resolve()
     if output_root.is_relative_to(project) or output_root.is_relative_to(storage):raise ValueError('Đặt bản sao bên ngoài thư mục dự án/kho.')
+    # Fail early on schema mismatches. create_backup validates it again inside
+    # the snapshot transaction, so preflight cannot bypass the data checks.
+    print('Kiểm tra cấu trúc PostgreSQL trước khi sao chép file…',flush=True)
+    with connection.transaction():
+        columns(connection,'public')
     output_root.mkdir(parents=True,exist_ok=True,mode=0o700)
     model_list,missing_models=model_sources() if models is None else (models,[])
-    items=inventory(project,'project',project=True);resources=resources_inventory(model_list);items.update(resources)
+    project_items=inventory(project,'project',project=True);resources=resources_inventory(model_list)
+    items=project_items | resources
     if len(items)>MAX_FILES or len({n.casefold() for n in items})!=len(items):raise ValueError('Quá nhiều file hoặc trùng tên trên Windows.')
     size=sum(v[0] for _,v in items.values())
     data_size=sum(v[0] for _,v in inventory(project/'data','estimate').values())
@@ -108,18 +149,18 @@ def make_full(connection,project,storage,settings,password,actor,output_root,kno
             print('1/4 · Đang lưu mã nguồn, cấu hình, môi trường và mô hình…',flush=True)
             frozen_packages=packages()
             for name,(source,before) in items.items():
-                if info(source)!=before:raise ValueError('Nguồn thay đổi: '+name)
                 target=stage.joinpath(*safe_name(name).parts);target.parent.mkdir(parents=True,exist_ok=True)
-                with source.open('rb') as src,target.open('xb') as dst:shutil.copyfileobj(src,dst,1024*1024)
-                if info(source)!=before:raise ValueError('Nguồn thay đổi khi sao chép: '+name)
+                copy_source(name,source,before,target)
+            assert_same_inventory(project_items,inventory(project,'project',project=True))
+            assert_same_inventory(resources,resources_inventory(model_list))
             print('2/4 · Đang chụp PostgreSQL, SQLite, ảnh và bản nháp…',flush=True)
             ensure_offline();(stage/'data').mkdir()
             snapshot=stage/'data/system.zip'
             manifest=create_backup(connection,project,storage,snapshot,settings,actor=actor,known_missing=known)
             print('3/4 · Đang phục hồi thử và đối chiếu dữ liệu…',flush=True)
             checked=restore_check(connection,snapshot,temporary)
-            if inventory(project,'project',project=True)!={k:v for k,v in items.items() if k.startswith('project/')} or resources_inventory(model_list)!=resources:
-                raise ValueError('Mã nguồn, môi trường hoặc mô hình đã đổi trong lượt sao lưu.')
+            assert_same_inventory(project_items,inventory(project,'project',project=True))
+            assert_same_inventory(resources,resources_inventory(model_list))
             ensure_offline();(stage/'recovery').mkdir()
             private_json(stage/'recovery/auth-settings.json',settings)
             private_json(stage/'recovery/runtime.json',{'python':sys.version,'executable':sys.executable,'platform':sys.platform,
@@ -162,8 +203,8 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description='Sao lưu thủ công toàn dự án; không tạo lịch hoặc lưu mật khẩu.')
     parser.add_argument('--missing-report',type=Path)
     args=parser.parse_args(argv);ensure_offline()
-    from backend.app.auth_settings import load_settings
-    from backend.app.warehouse_scope import STORAGE_ROOT
+    from backend.app.auth.auth_settings import load_settings
+    from backend.app.core.warehouse_scope import STORAGE_ROOT
     settings=load_settings()
     with psycopg.connect(settings.database_url,row_factory=dict_row,connect_timeout=10) as connection:
         actor=authorize(connection,'admin')

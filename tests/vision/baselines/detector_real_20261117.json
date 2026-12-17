@@ -1,0 +1,1841 @@
+{
+  "format": "warehouse-cv-acceptance-result-v1",
+  "status": "measured_not_general_certification",
+  "created_at": "2026-11-17T14:56:46.887080+00:00",
+  "dataset_sha256": "7551e961d3ed6c259f639e4142f763737f7778dfcfc36d2f07746e2c53a59f18",
+  "source_sha256": {
+    "backend/app/box_analysis.py": "1bc8eab8bcc2e055aea848985ccc241ea60afaf140ef0e317eff37ef9dd33e95",
+    "backend/app/visual_similarity.py": "817ea3b6702870e8db5c65be8c884dd9ba44fe57385f651adc65f6df514cd08c",
+    "backend/app/duplicate_check.py": "5eb921d4ea4e22f4a7ef1782434c92c35d7f17adbcc12d22f46ff2f90f4353f2",
+    "backend/app/package_surface.py": "db310f933f793d7c1016524ddbfb7ad8395d939523ba2b7db26ee68b7f8a9665"
+  },
+  "coverage": {
+    "physical_objects": 3,
+    "images": 14,
+    "missing_coverage": [
+      "4 vat, moi vat it nhat 3 anh khac nhau",
+      "4 luot vat moi: moi vat can anh rieng o lan dau xuat hien"
+    ],
+    "views_by_object": {
+      "A": 6,
+      "C": 4,
+      "D": 4
+    },
+    "marker_accuracy": "not_tested_no_markers",
+    "type_accuracy": "not_tested_no_type_ground_truth",
+    "similar_packaging_pair_confirmed": false,
+    "independence": "collector-declared; byte duplicates rejected, no automatic proof",
+    "camera_origin": "collector-declared; known synthetic image bytes rejected; not automatic proof of capture origin",
+    "protocol_coverage_status": "partial",
+    "current_set_requested": true
+  },
+  "independence_confirmed_by_user": false,
+  "images": [
+    {
+      "image_id": "img-01",
+      "sha256": "7421186e4c5eec536052ecb693342805b5ae97fd112e7a828ebdc272336e775f",
+      "condition": "normal"
+    },
+    {
+      "image_id": "img-02",
+      "sha256": "75d4450ca4dd79dea47520c62f3641bdd4282bb8edafe66a67b4810cf2eb1842",
+      "condition": "low_light"
+    },
+    {
+      "image_id": "img-03",
+      "sha256": "7b6d632f0e47e038427e51918ec312939345fe2674e8cc0fcdf3354af90b7fe5",
+      "condition": "normal"
+    },
+    {
+      "image_id": "img-04",
+      "sha256": "34e432f03a7e45453d9d0d69a37c006add0baf068be045422370659f619b61e8",
+      "condition": "angle"
+    },
+    {
+      "image_id": "img-05",
+      "sha256": "1feb148fabd42f9535fdf41722350ecb573688a9513dfae1debcac252d61c22c",
+      "condition": "low_light"
+    },
+    {
+      "image_id": "img-06",
+      "sha256": "ad6e89d36c709c58a50969917956588f2c540405b8f9ff12fc08c7b4408f77fc",
+      "condition": "normal"
+    },
+    {
+      "image_id": "img-07",
+      "sha256": "feb6ac13076efb3856f023707c64bd72e6ba8b86137ec2bac00be61c4e0d3fb0",
+      "condition": "angle"
+    },
+    {
+      "image_id": "img-08",
+      "sha256": "a6d288d281c03f5bd7d33f4715a5f3536bac7f75825fbea8dc979476a5ea06e8",
+      "condition": "angle"
+    },
+    {
+      "image_id": "img-09",
+      "sha256": "14d882902f0cd0a44f405cfbe52e929a63845847351f8b53a78be554b90d4b33",
+      "condition": "empty"
+    },
+    {
+      "image_id": "img-10",
+      "sha256": "e66ed3a88a61b6815495d3fa8af827dfb2369acdb72dfba21183e6d91bd064da",
+      "condition": "low_light"
+    },
+    {
+      "image_id": "img-11",
+      "sha256": "6b74c7c3e3dfe7dd01fd485bcc16d391aa9b0aa85ad526bd96738bb06d428c61",
+      "condition": "low_light"
+    },
+    {
+      "image_id": "img-12",
+      "sha256": "d3bfb0338f25cb59f5aaa73db909a8c87c3ae06c39671dea84c057bd6551f63d",
+      "condition": "normal"
+    },
+    {
+      "image_id": "img-13",
+      "sha256": "4c32c2e71d62c84411d4e41b22f232bbe5bb596d0b982f4b6c10c297b67b39f4",
+      "condition": "angle"
+    },
+    {
+      "image_id": "img-14",
+      "sha256": "14af538eda8edef9dc3670caaaa4efa322d70437a119101a7f7d6d914d1f7625",
+      "condition": "normal"
+    }
+  ],
+  "inventory_modified": false,
+  "thresholds_changed": false,
+  "network_used": false,
+  "limits": [
+    "Bộ 14 ảnh không marker chỉ đo vùng vật và đối chiếu ngoại quan; không đo đọc mã, loại hàng, một vật nhiều nhãn, marker rời hoặc nghiệm thu ghi nhận kiểm kê tự động. A/B/C/D chỉ dùng chấm đáp án, không cấp ID hàng giả.",
+    "Bộ ảnh này dùng đối chiếu sửa lỗi, không phải phép kiểm định độc lập sau khi chọn bản sửa.",
+    "Mẫu nhỏ trên các vật vừa gán nhãn; không suy rộng sang mọi kho hoặc bao bì.",
+    "Độc lập do người thu thập xác nhận; công cụ không chứng minh ảnh/vật chưa có trong tập huấn luyện của mô hình.",
+    "Đối chiếu dùng vùng vật gán tay đúng như vùng đã hiệu chỉnh; chất lượng tự đề xuất vùng được báo riêng.",
+    "Gallery kiểm định cố định có tham chiếu đầy đủ; không thay thế kiểm tra lịch sử/SQLite/ghi nhận/chốt phiên.",
+    "Nhãn marker rời và nền trống được đánh giá ở tự đề xuất vùng; không coi ảnh không có vật là truy vấn hàng mới.",
+    "Không phải kiểm tải, độ mượt camera hoặc nghiệm thu HTTPS.",
+    "Chưa xác nhận có hai vật khác nhau giống bao bì: không kết luận khả năng phân biệt cặp vật giống nhau."
+  ],
+  "detections": [
+    {
+      "image_id": "img-01",
+      "condition": "normal",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 2890.46
+    },
+    {
+      "image_id": "img-02",
+      "condition": "low_light",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1687.85
+    },
+    {
+      "image_id": "img-03",
+      "condition": "normal",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1609.3
+    },
+    {
+      "image_id": "img-04",
+      "condition": "angle",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1626.05
+    },
+    {
+      "image_id": "img-05",
+      "condition": "low_light",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1639.12
+    },
+    {
+      "image_id": "img-06",
+      "condition": "normal",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1633.66
+    },
+    {
+      "image_id": "img-07",
+      "condition": "angle",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1644.66
+    },
+    {
+      "image_id": "img-08",
+      "condition": "angle",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1650.31
+    },
+    {
+      "image_id": "img-09",
+      "condition": "empty",
+      "expected_boxes": 0,
+      "predicted_boxes": 0,
+      "matched_boxes_iou_0_5": 0,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": true,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1552.44
+    },
+    {
+      "image_id": "img-10",
+      "condition": "low_light",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1646.76
+    },
+    {
+      "image_id": "img-11",
+      "condition": "low_light",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1703.12
+    },
+    {
+      "image_id": "img-12",
+      "condition": "normal",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1667.72
+    },
+    {
+      "image_id": "img-13",
+      "condition": "angle",
+      "expected_boxes": 1,
+      "predicted_boxes": 1,
+      "matched_boxes_iou_0_5": 1,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1685.61
+    },
+    {
+      "image_id": "img-14",
+      "condition": "normal",
+      "expected_boxes": 2,
+      "predicted_boxes": 2,
+      "matched_boxes_iou_0_5": 2,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "count_absolute_error": 0,
+      "auto_clear_proposals": 0,
+      "negative_control": false,
+      "detection_error": false,
+      "matched_with_correct_type": null,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "elapsed_ms": 1679.96
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "img-01:b-641d8e90-3b37-4286-b9ea-8c154d12f2a3",
+      "physical_id": "A",
+      "truth": "new",
+      "reference_count": 2,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": false,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-02:b-d6938be1-b197-42d1-816a-dcde951e6f0a",
+      "physical_id": "A",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-03:b-00e12611-655b-4ca5-bb7b-874e8c39bf36",
+      "physical_id": "C",
+      "truth": "new",
+      "reference_count": 2,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": false,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-04:b-ad86cb25-b3c7-4f01-8e98-b0ef43e2fb0c",
+      "physical_id": "C",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-05:b-002b503d-a553-453c-8315-4ac2fec9add1",
+      "physical_id": "C",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-06:b-c0900cc5-62ce-4f28-ab09-52875abcd6ad",
+      "physical_id": "D",
+      "truth": "new",
+      "reference_count": 2,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": false,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-07:b-bc363e7f-2b04-488b-9804-b835a0357e45",
+      "physical_id": "D",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-08:b-a407c80a-3b71-48c0-81eb-da3826b64224",
+      "physical_id": "A",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-10:b-d5377662-7148-42f5-b4ad-7d0028e95d8b",
+      "physical_id": "D",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-11:b-23cc3650-f564-4169-975a-be2dcb879e18",
+      "physical_id": "A",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-12:b-43be242c-9ad5-4efe-9c27-879a7e6b0abf",
+      "physical_id": "A",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-13:b-53c3c6b2-0c9e-42ff-8464-41c30c5973f0",
+      "physical_id": "A",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-14:b-9376a494-31b5-47fb-92ae-01a699f93e2e",
+      "physical_id": "C",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    },
+    {
+      "query_id": "img-14:b-5d354881-b92f-4935-8fe4-b4c1a75d3e2c",
+      "physical_id": "D",
+      "truth": "repeat",
+      "reference_count": 3,
+      "auto_new": false,
+      "runtime_error": false,
+      "manual_review": true,
+      "suspected_duplicate": true,
+      "false_auto_new": false
+    }
+  ],
+  "pairs": [
+    {
+      "pair": [
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.5387611985206604,
+        "masked": 0.5170164704322815
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.24154159426689148,
+        "masked": 0.2712061107158661
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-02",
+        "b-d6938be1-b197-42d1-816a-dcde951e6f0a",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.9064016342163086,
+        "masked": 0.9138852953910828
+      },
+      "inliers": 6,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.901,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-02",
+        "b-d6938be1-b197-42d1-816a-dcde951e6f0a",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.5188867449760437,
+        "masked": 0.4746706783771515
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.901,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-02",
+        "b-d6938be1-b197-42d1-816a-dcde951e6f0a",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.22202716767787933,
+        "masked": 0.22762639820575714
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.901,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.5387611985206604,
+        "masked": 0.5170164704322815
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.48433390259742737,
+        "masked": 0.5256221294403076
+      },
+      "inliers": 9,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-04",
+        "b-ad86cb25-b3c7-4f01-8e98-b0ef43e2fb0c",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.4141766130924225,
+        "masked": 0.39782506227493286
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.911,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-04",
+        "b-ad86cb25-b3c7-4f01-8e98-b0ef43e2fb0c",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.783691942691803,
+        "masked": 0.7952180504798889
+      },
+      "inliers": 21,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.911,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-04",
+        "b-ad86cb25-b3c7-4f01-8e98-b0ef43e2fb0c",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.4159298837184906,
+        "masked": 0.47027847170829773
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.911,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-05",
+        "b-002b503d-a553-453c-8315-4ac2fec9add1",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.5558755397796631,
+        "masked": 0.5390768647193909
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.919,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-05",
+        "b-002b503d-a553-453c-8315-4ac2fec9add1",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.9443844556808472,
+        "masked": 0.9335014820098877
+      },
+      "inliers": 32,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.919,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-05",
+        "b-002b503d-a553-453c-8315-4ac2fec9add1",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.4213455319404602,
+        "masked": 0.45381978154182434
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.919,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.24154159426689148,
+        "masked": 0.2712061107158661
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.48433390259742737,
+        "masked": 0.5256221294403076
+      },
+      "inliers": 8,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-07",
+        "b-bc363e7f-2b04-488b-9804-b835a0357e45",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.2911785840988159,
+        "masked": 0.2888134717941284
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.912,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-07",
+        "b-bc363e7f-2b04-488b-9804-b835a0357e45",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.48694103956222534,
+        "masked": 0.5013749599456787
+      },
+      "inliers": 4,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.912,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-07",
+        "b-bc363e7f-2b04-488b-9804-b835a0357e45",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.8179619908332825,
+        "masked": 0.8023244738578796
+      },
+      "inliers": 21,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.912,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-08",
+        "b-a407c80a-3b71-48c0-81eb-da3826b64224",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.8817635178565979,
+        "masked": 0.8772287368774414
+      },
+      "inliers": 43,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-08",
+        "b-a407c80a-3b71-48c0-81eb-da3826b64224",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.47666114568710327,
+        "masked": 0.4880329966545105
+      },
+      "inliers": 4,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-08",
+        "b-a407c80a-3b71-48c0-81eb-da3826b64224",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.2171851098537445,
+        "masked": 0.271977961063385
+      },
+      "inliers": 4,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-10",
+        "b-d5377662-7148-42f5-b4ad-7d0028e95d8b",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.23551450669765472,
+        "masked": 0.26863664388656616
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.917,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-10",
+        "b-d5377662-7148-42f5-b4ad-7d0028e95d8b",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.5173566937446594,
+        "masked": 0.5459117889404297
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.917,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-10",
+        "b-d5377662-7148-42f5-b4ad-7d0028e95d8b",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.9581977725028992,
+        "masked": 0.9560055732727051
+      },
+      "inliers": 1226,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.917,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-11",
+        "b-23cc3650-f564-4169-975a-be2dcb879e18",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.8889020681381226,
+        "masked": 0.8918216228485107
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.898,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-11",
+        "b-23cc3650-f564-4169-975a-be2dcb879e18",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.4403063654899597,
+        "masked": 0.4268260896205902
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.898,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-11",
+        "b-23cc3650-f564-4169-975a-be2dcb879e18",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.14699122309684753,
+        "masked": 0.20212359726428986
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.898,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-12",
+        "b-43be242c-9ad5-4efe-9c27-879a7e6b0abf",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.9693858027458191,
+        "masked": 0.9642641544342041
+      },
+      "inliers": 1553,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.898,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-12",
+        "b-43be242c-9ad5-4efe-9c27-879a7e6b0abf",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.4784291982650757,
+        "masked": 0.4563726484775543
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.898,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-12",
+        "b-43be242c-9ad5-4efe-9c27-879a7e6b0abf",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.1836935579776764,
+        "masked": 0.250897079706192
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.898,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-13",
+        "b-53c3c6b2-0c9e-42ff-8464-41c30c5973f0",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.7945744395256042,
+        "masked": 0.8053491115570068
+      },
+      "inliers": 29,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-13",
+        "b-53c3c6b2-0c9e-42ff-8464-41c30c5973f0",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.39187091588974,
+        "masked": 0.39735984802246094
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-13",
+        "b-53c3c6b2-0c9e-42ff-8464-41c30c5973f0",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.14004996418952942,
+        "masked": 0.17820967733860016
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-14",
+        "b-9376a494-31b5-47fb-92ae-01a699f93e2e",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.5020865201950073,
+        "masked": 0.4694933593273163
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.919,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-14",
+        "b-5d354881-b92f-4935-8fe4-b4c1a75d3e2c",
+        "img-01",
+        "b-641d8e90-3b37-4286-b9ea-8c154d12f2a3"
+      ],
+      "same_physical": false,
+      "outcome": "new_candidate",
+      "appearance": {
+        "original": 0.255129337310791,
+        "masked": 0.2648775279521942
+      },
+      "inliers": 4,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.912,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.895,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-14",
+        "b-9376a494-31b5-47fb-92ae-01a699f93e2e",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.9649237394332886,
+        "masked": 0.9576380848884583
+      },
+      "inliers": 221,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.919,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-14",
+        "b-5d354881-b92f-4935-8fe4-b4c1a75d3e2c",
+        "img-03",
+        "b-00e12611-655b-4ca5-bb7b-874e8c39bf36"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.47145605087280273,
+        "masked": 0.482957661151886
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.912,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.916,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-14",
+        "b-9376a494-31b5-47fb-92ae-01a699f93e2e",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": false,
+      "outcome": "not_evaluable",
+      "appearance": {
+        "original": 0.4667549729347229,
+        "masked": 0.5003986358642578
+      },
+      "inliers": 0,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.919,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    },
+    {
+      "pair": [
+        "img-14",
+        "b-5d354881-b92f-4935-8fe4-b4c1a75d3e2c",
+        "img-06",
+        "b-c0900cc5-62ce-4f28-ab09-52875abcd6ad"
+      ],
+      "same_physical": true,
+      "outcome": "suspected_duplicate",
+      "appearance": {
+        "original": 0.9245263338088989,
+        "masked": 0.9393208026885986
+      },
+      "inliers": 186,
+      "quality": {
+        "new": {
+          "quality_ok": true,
+          "visible_fraction": 0.912,
+          "reason": ""
+        },
+        "recorded": {
+          "quality_ok": true,
+          "visible_fraction": 0.915,
+          "reason": ""
+        }
+      },
+      "evaluation_status": "usable",
+      "mask_warning": "Có ảnh chưa phát hiện marker; nhãn chưa đọc được cần che thủ công nếu có.",
+      "runtime_error": false
+    }
+  ],
+  "environment": {
+    "python": "3.13.15",
+    "opencv": "5.0.0",
+    "torch": "2.8.0+cu128",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
+  },
+  "models": {
+    "detector": "IDEA-Research/grounding-dino-tiny",
+    "appearance": "facebook/dinov2-small",
+    "engine_version": "dinov2-loftr-scene-regions-v2",
+    "low": 0.4,
+    "high": 0.75,
+    "edge": 640
+  },
+  "scene_times_ms": [
+    1944.54,
+    1034.46,
+    1080.78,
+    880.96,
+    890.55,
+    922.37,
+    1091.78,
+    1006.18,
+    1014.72,
+    884.98,
+    1028.22,
+    896.4,
+    890.55,
+    886.84,
+    1076.96,
+    1024.31,
+    918.43,
+    976.42,
+    1237.85,
+    887.83,
+    893.7,
+    1015.47,
+    895.95,
+    1238.53,
+    1090.08,
+    895.91,
+    930.7,
+    1466.1,
+    924.5,
+    908.88,
+    1210.04,
+    878.81,
+    886.13,
+    1108.41,
+    1021.5,
+    995.28
+  ],
+  "devices_used": [
+    "cuda"
+  ],
+  "summary": {
+    "detection": {
+      "expected_boxes": 14,
+      "predicted_boxes": 14,
+      "matched_boxes_iou_0_5": 14,
+      "missed_boxes": 0,
+      "extra_boxes": 0,
+      "matched_with_correct_type": null,
+      "count_absolute_error": 0,
+      "expected_markers": null,
+      "read_markers": null,
+      "correct_marker_occurrences": null,
+      "missing_marker_occurrences": null,
+      "extra_marker_occurrences": null,
+      "auto_clear_proposals": 0,
+      "images": 14,
+      "detection_errors": 0,
+      "negative_images_with_false_proposals": 0
+    },
+    "queries": {
+      "total": 14,
+      "novel": 3,
+      "repeat": 11,
+      "novel_auto_new": 0,
+      "repeat_false_auto_new": 0,
+      "manual_review": 14,
+      "runtime_errors": 0
+    },
+    "pairs": {
+      "total": 39,
+      "same_physical": 11,
+      "different_physical": 28,
+      "different_suspected_duplicate": 0,
+      "runtime_errors": 0
+    }
+  },
+  "peak_vram_allocated_mib": 1739.03,
+  "timing": {
+    "analysis_first_ms": 2890.46,
+    "analysis_later_p95_ms": 1703.12,
+    "scene_comparison_p95_ms": 1466.1
+  },
+  "repeat_auto_new_safety_on_this_dataset": true,
+  "general_cv_acceptance": false,
+  "holdout_status": "previously_used_for_debugging_not_independent",
+  "detection_policy_changed": true,
+  "comparison_thresholds_unchanged": true,
+  "acceptance_scope": "regression_on_existing_images",
+  "full_protocol_acceptance": false,
+  "evaluation_mode": "markerless_appearance",
+  "marker_accuracy_status": "not_tested_no_markers",
+  "type_accuracy_status": "not_tested_no_type_ground_truth",
+  "multi_label_case_status": "not_tested_no_markers",
+  "loose_marker_case_status": "not_tested_no_markers",
+  "end_to_end_inventory_acceptance": false,
+  "data_origin": "real_camera_collector_declared"
+}

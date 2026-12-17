@@ -137,8 +137,8 @@ def warehouse_list(storage):
 
 def build_report(project, storage, backups):
     project, storage, backups = map(absolute, (project, storage, backups))
-    if not (project / 'backend' / 'app' / 'database.py').is_file():
-        raise ValueError('Sai thư mục dự án: thiếu backend/app/database.py.')
+    if not (project / 'backend' / 'app' / 'core' / 'database.py').is_file():
+        raise ValueError('Sai thư mục dự án: thiếu backend/app/core/database.py.')
     roots, issues, listed = warehouse_list(storage)
     warehouses = [{'warehouse_id': p.name, **scan(p)} for p in roots]
     # The nested per-warehouse tree is counted only once.

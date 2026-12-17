@@ -1,0 +1,23 @@
+{
+  "scope": "NFR-06 comparison queue test utility; no production source replacement",
+  "baseline_backend_files_matched": 37,
+  "unit_tests_passed": 15,
+  "integration": {
+    "queue_http_sql_sqlite_image_encoding": "real",
+    "inference": "stubbed; no native CUDA available",
+    "accepted": 8,
+    "rejected_full": 2,
+    "completed": 9,
+    "comparison_pairs": 18,
+    "model_operations": 45,
+    "errors": [],
+    "inventory_rows": 0,
+    "source_and_live_storage_sentinel_unchanged": true,
+    "cleanup": true
+  },
+  "native_gpu_acceptance": "pending user run; do not infer accuracy or throughput from integration stubs",
+  "unchanged_application_thresholds": [
+    0.4,
+    0.75
+  ]
+}

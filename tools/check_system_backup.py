@@ -129,8 +129,8 @@ def main(argv=None):
     if args.storage_root:
         os.environ['WAREHOUSE_STORAGE_ROOT'] = str(args.storage_root.resolve())
     ensure_offline()
-    from backend.app.auth_settings import load_settings
-    from backend.app.warehouse_scope import STORAGE_ROOT
+    from backend.app.auth.auth_settings import load_settings
+    from backend.app.core.warehouse_scope import STORAGE_ROOT
     settings = load_settings()
     with psycopg.connect(settings.database_url, row_factory=dict_row, connect_timeout=10) as connection:
         actor = authorize(connection, args.admin)
