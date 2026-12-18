@@ -269,10 +269,7 @@ def create_check(session_id, document):
                             try:
                                 measured = compare_regions(current, old, box, ref,
                                     features[box['box_id']], old_features[ref['comparison_id']], matches)
-                                if measured['outcome'] == 'new_candidate' and ref['marker_id'] == box['marker_id']:
-                                    measured['outcome'] = 'not_evaluable'
-                                    measured['note'] = 'Cùng mã loại hàng, ngoại quan khác chưa đủ để xác định là kiện mới.'
-                                if ref['marker_id'] != box['marker_id'] and measured['outcome'] != 'new_candidate':
+                                if ref['marker_id'] != box['marker_id'] and measured['outcome'] == 'suspected_duplicate':
                                     measured['note'] += ' Mã khác hoặc chưa rõ; nếu cùng vật, sửa mã rồi đối chiếu lại.'
                             except ValueError as exc:
                                 measured = _failed(str(exc))
@@ -288,10 +285,10 @@ def create_check(session_id, document):
         measured.sort(key=_comparison_rank, reverse=True)
         complete = len(measured) == len(allrefs) and not references['history_issues']
         processing_error = not complete or any(c.get('evaluation_status') == 'comparison_error' for c in measured)
-        # No history means all validated regions are new, even if their rectangles overlap.
-        # Preserve conservative auto-new criteria for actual historical comparisons.
-        attention = any(c['outcome'] != 'new_candidate' for c in measured)
-        picked = automatic_reference(measured) if attention and not processing_error else None
+        # A low score against another reference cannot cancel a duplicate alert.
+        suspects = [c for c in measured if c['outcome'] == 'suspected_duplicate']
+        attention = bool(suspects)
+        picked = automatic_reference(suspects) if attention and not processing_error else None
         if attention and not processing_error and picked is None:
             processing_error = True  # No finite comparison scores: technical failure.
         recorded_exists = any(c.get('reference_instance_id') for c in measured)
@@ -300,10 +297,10 @@ def create_check(session_id, document):
         if processing_error:
             reason = 'Không đọc đủ lịch sử hoặc lỗi xử lý ảnh; cần đối chiếu lại.'
         elif picked:
-            reason = ('Độ tương đồng thấp hoặc vùng nhìn thấy hạn chế. Đây là ảnh gần nhất, cần xác nhận.'
+            reason = (picked['note']
                       if picked['weak_evidence'] else 'Có ngoại quan tương đồng với kiện trước.')
         else:
-            reason = 'Chưa có ảnh trước trong phiên.' if not measured else 'Đã xét ngoại quan toàn bộ ảnh trước; đủ điều kiện đề xuất mới.'
+            reason = 'Chưa có ảnh trước trong phiên.' if not measured else 'Không có bằng chứng đủ mạnh để nghi trùng. Mặc định +1 kiện mới.'
         attention = attention or processing_error
         results.append({'box_id': box['box_id'], 'marker_id': box['marker_id'],
             'bounds': box['bounds'], 'comparisons': measured, 'automatic_reference': picked,
@@ -320,7 +317,7 @@ def create_check(session_id, document):
         'reference_receipts': references['reference_receipts'],
         'image_url': document['image_url'], 'image_width': document['width'], 'image_height': document['height'],
         'checked_at': datetime.now(timezone.utc).isoformat(),
-        'comparison_version': ENGINE_VERSION + ':appearance-first-v5',
+        'comparison_version': ENGINE_VERSION + ':marker-aware-v6',
         'history_heads': references['history_heads'], 'history_issues': references['history_issues'],
         'image_fingerprints': fingerprints,
         'capture_count': references['capture_count'], 'reference_image_count': len(groups),
@@ -330,9 +327,9 @@ def create_check(session_id, document):
         'thresholds': {'low': LOW_SIM, 'high': HIGH_SIM},
         'model_id': MODEL_ID, 'devices_used': devices,
         'matching_policy': 'original_and_masked_full_scene_then_region_endpoint_filter',
-        'appearance_policy': 'exclusive_visible_rectangle_original_and_marker_masked',
+        'appearance_policy': 'visible_polygon_original_and_marker_masked',
         'results': results, 'inventory_modified': False,
-        'note': 'Tự chọn mới khi đủ điều kiện; nghi trùng hoặc chưa rõ cần giám sát. Không tự gộp kiện.'}
+        'note': 'Mặc định +1 khi không có cảnh báo trùng. Lỗi xử lý cần đối chiếu lại.'}
     save_check(report)
     return report
 
@@ -365,7 +362,7 @@ def validate_decisions(connection, session_id, document, check_id, decisions):
 
         raise ValueError('Phiên đã ghi thêm thùng sau lần đối chiếu. Hãy đối chiếu lại.')
 
-    if report.get('comparison_version') != ENGINE_VERSION + ':appearance-first-v5':
+    if report.get('comparison_version') != ENGINE_VERSION + ':marker-aware-v6':
 
         raise ValueError('Quy tắc đối chiếu đã đổi. Hãy đối chiếu lại.')
 

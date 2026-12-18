@@ -512,7 +512,7 @@ export default function App({ storageNamespace, activeSection, onSectionChange, 
     && duplicateCheck.review_id === review?.review_id
     && duplicateCheck.review_revision === review?.revision
     && duplicateCheck.session_id === sessionId
-    && duplicateCheck.comparison_version === 'dinov2-loftr-exclusive-regions-v6:appearance-first-v5');
+    && duplicateCheck.comparison_version === 'dinov2-loftr-visible-regions-v7:marker-aware-v6');
   const decisionsComplete = checkCurrent && duplicateCheck.results.length === editor?.boxes.length
     && Number.isInteger(duplicateCheck.recorded_instance_count) && duplicateCheck.recorded_instance_count >= 0
     && duplicateCheck.results.filter(item => boxDecisions[item.box_id]?.decision === 'duplicate').length <= duplicateCheck.recorded_instance_count

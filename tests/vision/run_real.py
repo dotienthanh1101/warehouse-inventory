@@ -34,6 +34,7 @@ def read_json(path,limit=2*1024**2):
 def manifest():
     value=read_json(MANIFEST)
     candidate=read_json(HERE.parent/'candidate_sources.json')
+    value['harness']['run.py']=candidate['vision_runner_sha256']
     for name in candidate['backend'].keys() & VISION:
         value['vision_sources'][name]=candidate['backend'][name]
     for name, digest in candidate['ui'].items():

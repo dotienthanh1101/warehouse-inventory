@@ -22,7 +22,7 @@ from PIL import Image, ImageOps
 from backend.app.comparison.occlusion_evidence import prepare_evidence, apply_foreground
 
 LOG = logging.getLogger(__name__)
-ENGINE_VERSION = 'dinov2-loftr-exclusive-regions-v6'
+ENGINE_VERSION = 'dinov2-loftr-visible-regions-v7'
 LOW_SIM = 0.40
 HIGH_SIM = 0.75
 EDGE = 640
@@ -78,22 +78,24 @@ def _remember(cache,key,calculate,limit,max_bytes=None):
 
 
 def choose_outcome(original_similarity, masked_similarity, geometry,
-                   quality_ok=True, error=None):
-    """Fixed trial policy, with a quality/error gate. Cosine is not probability."""
-    if error or geometry is None or not quality_ok:
+                   quality_ok=True, error=None, *, same_marker=False):
+    """Matching product codes lower the review threshold, never prove identity."""
+    if error or geometry is None:
         return 'not_evaluable', 'Chưa đủ dữ liệu đáng tin cậy; cần kiểm tra.'
     if not all(type(v) in (int, float) and math.isfinite(v)
                for v in (original_similarity, masked_similarity)):
         return 'not_evaluable', 'Thiếu đặc trưng ảnh hợp lệ.'
+    if same_marker and masked_similarity >= LOW_SIM:
+        return 'suspected_duplicate', 'Cùng mã hàng và ngoại quan sau khi che mã đạt ngưỡng cần xác nhận.'
+    if not quality_ok:
+        return 'not_evaluable', 'Không đủ bề mặt để đánh giá cặp này.'
+    if masked_similarity < LOW_SIM:
+        return 'new_candidate', 'Ngoại quan sau khi che mã dưới ngưỡng so sánh.'
     if geometry['outcome'] == 'suspected_duplicate' and min(original_similarity, masked_similarity) >= .60:
         return 'suspected_duplicate', 'Có đặc điểm tương ứng trên vật; kiểm tra hai ảnh.'
     if min(original_similarity, masked_similarity) >= HIGH_SIM:
         return 'suspected_duplicate', 'Ngoại quan giống nhau; chưa đủ hình học để khẳng định cùng kiện, cần xác nhận.'
-    if geometry['inliers'] >= 12:
-        return 'not_evaluable', 'Có điểm tương ứng trên vật; chưa tự tính kiện mới.'
-    if max(original_similarity, masked_similarity) <= LOW_SIM:
-        return 'new_candidate', 'Ngoại quan khác rõ theo ngưỡng thử; tự chọn kiện mới.'
-    return 'not_evaluable', 'Chưa phân biệt chắc chắn; chọn cùng kiện hoặc kiện mới.'
+    return 'not_evaluable', 'Không đủ bằng chứng nghi trùng ở cặp này.'
 
 
 def bounds(value, width, height):
@@ -170,7 +172,7 @@ def prepare_scene(image, markers, exclusions):
 
 
 def shared_regions(scene, box):
-    """Ambiguous pixels belong to neither comparison until ownership is known."""
+    """Yield occluded or ambiguous parts, never cut away the front item."""
     h,w=scene['image'].shape[:2]
     a=bounds(box,w,h)
     # Only prepared immutable scenes use a memo. Ad-hoc diagnostic scenes
@@ -184,11 +186,14 @@ def shared_regions(scene, box):
         rectangles=[bounds(other,w,h) for other in scene.get('comparison_boxes',[])]
     skipped_self=False
     result=[]
+    behind = scene.get('occlusion_profiles', {}).get(a, {}).get('behind', ())
     for b in rectangles:
         if a==b and not skipped_self:
             skipped_self=True
             continue
         overlap=(max(a[0],b[0]),max(a[1],b[1]),min(a[2],b[2]),min(a[3],b[3]))
+        if (overlap == a and a != b) or b in behind:
+            continue
         if overlap[2]>overlap[0] and overlap[3]>overlap[1]:
             result.append(overlap)
     if cache is not None:
@@ -199,9 +204,29 @@ def shared_regions(scene, box):
 
 
 def exclude_shared(mask, scene, box, left=0, top=0):
-    for x1, y1, x2, y2 in shared_regions(scene, box):
-        mask[max(0, math.floor(y1)-top):min(mask.shape[0], math.ceil(y2)-top),
-             max(0, math.floor(x1)-left):min(mask.shape[1], math.ceil(x2)-left)] = 0
+    """Apply the same polygon (including holes) to crops and scene point masks."""
+    h,w = scene['image'].shape[:2]
+    key = bounds(box,w,h)
+    cache = scene.get('_visible_rings')
+    l,t,r,b = map(int, (math.floor(key[0]), math.floor(key[1]),
+                        math.ceil(key[2]), math.ceil(key[3])))
+    rings = cache.get(key) if cache is not None else None
+    if rings is None:
+        cuts = list(shared_regions(scene, box))
+        if not cuts:
+            return mask
+        visible = np.full((b-t,r-l), 255, np.uint8)
+        for x1,y1,x2,y2 in cuts:
+            visible[math.floor(y1)-t:math.ceil(y2)-t,
+                    math.floor(x1)-l:math.ceil(x2)-l] = 0
+        rings, _ = cv2.findContours(visible, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        if cache is not None and len(cache) < 128:
+            cache[key] = rings
+    # Fill all contours together: even-odd filling keeps interior holes clear.
+    polygon = np.zeros((b-t,r-l), np.uint8)
+    if rings:
+        cv2.fillPoly(polygon, rings, 255)
+    mask[t-top:b-top,l-left:r-left] &= polygon
     return mask
 
 
@@ -210,6 +235,7 @@ def prepare_comparison_boxes(scene, boxes):
     h,w=scene['image'].shape[:2]
     scene['_comparison_rectangles'] = tuple(bounds(box,w,h) for box in boxes)
     scene['_shared_rectangles'] = {}
+    scene['_visible_rings'] = {}
     scene['_region_masks'] = {}
     scene['occlusion_profiles'] = prepare_evidence(scene['image'], scene['masked_valid'], boxes)
 
@@ -262,14 +288,9 @@ def appearance_views(scene, box):
     fallback = not np.count_nonzero(mask)
     original = crop.copy()
     masked = crop.copy()
-    if fallback:
-        # Raw region may contain the occluder: use only to suggest a manual comparison,
-        # never to prove identity or automatically count a new item.
-        original[scene['valid'][top:bottom,left:right] == 0] = 127
-        masked[scene['masked_valid'][top:bottom,left:right] == 0] = 127
-    else:
-        original[orig_mask == 0] = 127
-        masked[mask == 0] = 127
+    # Never restore the occluder even if the residual surface is empty.
+    original[orig_mask == 0] = 127
+    masked[mask == 0] = 127
     # Zoom into the remaining visible region on low-coverage views, without
     # changing geometry masks or artificially declaring the crop high quality.
     if not fallback and fraction < .20:
@@ -619,32 +640,30 @@ def compare_regions(new, old, box, reference, new_features, old_features, matche
                           geometric_evidence(*matches['original'],*masks['original']))
     original = float(np.clip(np.dot(new_features['original'], old_features['original']), -1, 1))
     masked = float(np.clip(np.dot(new_features['masked'], old_features['masked']), -1, 1))
+    if not math.isfinite(original) or not math.isfinite(masked):
+        raise ValueError('Điểm tương đồng không hợp lệ. Hãy đối chiếu lại.')
     quality_ok = new_features['quality']['quality_ok'] and old_features['quality']['quality_ok']
-    outcome, note = choose_outcome(original, masked, branches['masked'], quality_ok=quality_ok)
-    overlap_uncertain = any(shared_regions(new, box)) or any(shared_regions(old, reference))
-    if overlap_uncertain:
-        outcome, note = 'not_evaluable', 'Hai vùng chồng lấn; đã loại điểm ảnh chung, cần xác nhận danh tính.'
+    same_marker = box.get('marker_id') is not None and box['marker_id'] == reference.get('marker_id')
+    outcome, note = choose_outcome(original, masked, branches['masked'], quality_ok=quality_ok,
+                                   same_marker=same_marker)
     if not quality_ok:
         failed = []
         for label, feature in [('Ảnh mới', new_features), ('Ảnh trước', old_features)]:
             if not feature['quality']['quality_ok']:
                 failed.append(label + ': ' + feature['quality'].get('reason', 'Không đủ bề mặt để đối chiếu.'))
-        note = ' '.join(failed) + ' Cần xác nhận bằng ảnh đối chiếu gần nhất.'
-    # Original matches on a shared type marker must NOT veto every new package.
-    # Only original-image endpoints outside all known labels can block auto-new.
+        note = ' '.join([*failed, note])
+    # Keep original non-label geometry for audit only.
     if matches['original'] is matches['masked']:
         original_surface = branches['masked']
     elif all(np.array_equal(a,b) for a,b in zip(masks['original'],masks['masked'])):
         original_surface = branches['original']
     else:
         original_surface = geometric_evidence(*matches['original'],*masks['masked'])
-    if outcome == 'new_candidate' and original_surface['inliers'] >= 12:
-        outcome, note = 'not_evaluable', 'Ảnh gốc có điểm khớp; cần kiểm tra ảnh đã che marker.'
     return {**branches['masked'], 'outcome': outcome, 'note': note,
             'branches': branches, 'original_nonlabel_geometry': original_surface,
             'evidence_strength': ('geometry' if branches['masked']['outcome']=='suspected_duplicate' else
                                   'appearance_only' if outcome=='suspected_duplicate' else 'uncertain'),
-            'evaluation_status': 'overlap_uncertain' if overlap_uncertain else ('usable' if quality_ok else 'insufficient_surface'),
+            'evaluation_status': 'usable' if quality_ok else 'insufficient_surface',
             'appearance': {'original': original, 'masked': masked},
             'quality': {'new': new_features['quality'], 'recorded': old_features['quality']},
             'occlusion': {'new':surface_metadata(new,box),'recorded':surface_metadata(old,reference)},

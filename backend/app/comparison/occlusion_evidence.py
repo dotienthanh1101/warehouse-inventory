@@ -1,7 +1,7 @@
 """Bounded, CPU-only evidence for overlapping rectangles.
 
 The result is a visual hint, never a depth measurement or a physical identity.
-Shared pixels remain excluded even if an apparent front object is found.
+For distinct reviewed boxes, an enclosed item owns its visible pixels.
 """
 import math
 import numpy as np
@@ -48,7 +48,11 @@ def _boundary_score(image,a,b,valid):
 
 
 def estimate_order(image,a,b,valid):
-    if not overlap(a,b): return 'none'
+    shared = overlap(a,b)
+    if not shared: return 'none'
+    if a != b:
+        if shared == tuple(a): return 'a_front'
+        if shared == tuple(b): return 'b_front'
     sa,sb=_boundary_score(image,a,b,valid),_boundary_score(image,b,a,valid)
     if sa is None or sb is None: return 'unknown'
     if sa>=.75 and sb<=.30 and sa-sb>=.50: return 'a_front'
@@ -122,12 +126,15 @@ def prepare_evidence(image, valid, boxes):
             pairs+=1
             order=estimate_order(image,a,b,valid)
             for idx,rect,other,role in ((i,a,j,order),(j,b,i,{'a_front':'b_front','b_front':'a_front'}.get(order,order))):
-                p=profiles.setdefault(rect,{'relations':[],'foreground':None})
+                p=profiles.setdefault(rect,{'relations':[],'foreground':None,'behind':set()})
+                if role == 'a_front':
+                    p['behind'].add(rects[other])
                 p['relations'].append({'other_box':boxes[other]['box_id'],
                     'role':{'a_front':'likely_front','b_front':'likely_behind'}.get(role,'unknown')})
         if pairs>=MAX_PAIRS: break
     for rect,p in list(profiles.items())[:MAX_FILTERS]:
-        p['foreground']=_coarse_foreground(image,valid,rect,rects)
+        if not p['behind']:
+            p['foreground']=_coarse_foreground(image,valid,rect,rects)
     return profiles
 
 

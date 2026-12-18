@@ -38,7 +38,7 @@ export default function DuplicateReview({ask, duplicateCheck, boxes, selectedId,
                     </div>
                     {state === 'new' ? <p className="hint">Tự động tính +1 khi ghi vào phiên.</p> : failure ? <p className="alert">Không đọc đủ lịch sử hoặc xảy ra lỗi xử lý ảnh. Kiểm tra trùng lại trước khi ghi.</p> : <>
                       {picked?.weak_evidence && <p className="hint">{item.decision_reason || 'Độ tương đồng thấp, cần xác nhận.'}</p>}
-                      {(picked?.quality?.new?.weak_crop_fallback || picked?.quality?.recorded?.weak_crop_fallback) && <p className="hint">Vùng nhìn thấy bị che gần hết; gợi ý dựa trên vùng ảnh gốc, có thể chứa vật che.</p>}
+                      {(picked?.quality?.new?.weak_crop_fallback || picked?.quality?.recorded?.weak_crop_fallback) && <p className="hint">Sau khi che mã và loại phần bị khuất, một ảnh không còn bề mặt để so sánh. Hãy kiểm tra ảnh gốc trước khi xác nhận.</p>}
                       {picked?.reference_state === 'draft' && <p className="hint">Ảnh đối chiếu còn là bản nháp, chưa ghi số lượng.</p>}
                       {picked?.ambiguous_reference && <p className="hint">Nhiều kiện có ngoại quan gần giống. Chỉ hiển thị ảnh tương đồng nhất.</p>}
                       <div className="duplicate-evidence-grid">

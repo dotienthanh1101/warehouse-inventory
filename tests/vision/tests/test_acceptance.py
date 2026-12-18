@@ -59,11 +59,11 @@ class Tests(unittest.TestCase):
   for q in qs:
    self.assertTrue(all(old['image_id']!=q['image']['image_id'] for old,b in q['references']))
    self.assertEqual(q['truth']=='repeat',any(b['physical_id']==q['box']['physical_id'] for old,b in q['references']))
- def test_single_uncertain_or_failed_reference_blocks_auto_new(self):
+ def test_uncertain_defaults_new_but_suspect_or_error_blocks(self):
   q=copy.deepcopy(m.make_queries(self.data['images'])[0]);q['box']['marker_id']=249;keys=[(q['image']['image_id'],q['box']['box_id'],old['image_id'],b['box_id']) for old,b in q['references']];pairs={k:{'outcome':'new_candidate'} for k in keys}
-  self.assertTrue(m.query_result(q,pairs)['auto_new']);pairs[keys[-1]]={'outcome':'not_evaluable'};self.assertTrue(m.query_result(q,pairs)['manual_review']);pairs[keys[-1]]={'outcome':'new_candidate','runtime_error':True};r=m.query_result(q,pairs);self.assertFalse(r['auto_new']);self.assertTrue(r['runtime_error']);self.assertFalse(r['manual_review'])
- def test_same_type_repeat_is_not_automatically_new(self):
-  q=next(q for q in m.make_queries(self.data['images']) if q['truth']=='repeat');pairs={(q['image']['image_id'],q['box']['box_id'],old['image_id'],b['box_id']):{'outcome':'new_candidate'} for old,b in q['references']};self.assertFalse(m.query_result(q,pairs)['false_auto_new'])
+  self.assertTrue(m.query_result(q,pairs)['auto_new']);pairs[keys[-1]]={'outcome':'not_evaluable'};self.assertTrue(m.query_result(q,pairs)['auto_new']);pairs[keys[-1]]={'outcome':'suspected_duplicate'};self.assertTrue(m.query_result(q,pairs)['manual_review']);pairs[keys[-1]]={'outcome':'new_candidate','runtime_error':True};r=m.query_result(q,pairs);self.assertFalse(r['auto_new']);self.assertTrue(r['runtime_error']);self.assertFalse(r['manual_review'])
+ def test_same_type_missed_repeat_counts_as_false_auto_new(self):
+  q=next(q for q in m.make_queries(self.data['images']) if q['truth']=='repeat');pairs={(q['image']['image_id'],q['box']['box_id'],old['image_id'],b['box_id']):{'outcome':'new_candidate'} for old,b in q['references']};self.assertTrue(m.query_result(q,pairs)['false_auto_new'])
  def test_missing_marker_count_is_not_hidden_by_different_id(self):
   im=self.data['images'][0];r=m.detection_score(im,{'boxes':[],'markers':[{'marker_id':24}]});self.assertEqual(r['missing_marker_occurrences'],1);self.assertEqual(r['extra_marker_occurrences'],1);self.assertEqual(r['correct_marker_occurrences'],0)
  def test_unknown_source_is_refused_without_writes(self):
@@ -100,7 +100,7 @@ class Tests(unittest.TestCase):
  def test_end_to_end_harness_preserves_source_data_and_reports_correct_denominators(self):
   p=self.root/'data/warehouse.db';p.parent.mkdir();p.write_bytes(b'private-data');guard={'fixture':'unchanged'}
   with patch.object(m,'ensure_backend_stopped'),patch.object(m,'source_guard',return_value=guard),patch.dict(sys.modules,self.fake_modules()),contextlib.redirect_stdout(io.StringIO()):report=m.evaluate(self.root,self.path,self.root/'report')
-  self.assertEqual(p.read_bytes(),b'private-data');self.assertEqual(report['summary']['queries']['total'],15);self.assertEqual(report['summary']['queries']['novel_auto_new'],2);self.assertEqual(report['summary']['queries']['repeat_false_auto_new'],0);self.assertEqual(report['summary']['queries']['manual_review'],13);self.assertEqual(report['summary']['detection']['expected_boxes'],15);self.assertEqual(report['summary']['detection']['negative_images_with_false_proposals'],0);self.assertEqual(report['status'],'measured_not_general_certification');self.assertTrue((self.root/'report/report.html').is_file())
+  self.assertEqual(p.read_bytes(),b'private-data');self.assertEqual(report['summary']['queries']['total'],15);self.assertEqual(report['summary']['queries']['novel_auto_new'],4);self.assertEqual(report['summary']['queries']['repeat_false_auto_new'],0);self.assertEqual(report['summary']['queries']['manual_review'],11);self.assertEqual(report['summary']['detection']['expected_boxes'],15);self.assertEqual(report['summary']['detection']['negative_images_with_false_proposals'],0);self.assertEqual(report['status'],'measured_not_general_certification');self.assertTrue((self.root/'report/report.html').is_file())
  def test_model_errors_are_incomplete_and_never_reported_as_new(self):
   with patch.object(m,'ensure_backend_stopped'),patch.object(m,'source_guard',return_value={}),patch.dict(sys.modules,self.fake_modules(fail=True)),contextlib.redirect_stdout(io.StringIO()):r=m.evaluate(self.root,self.path,self.root/'report')
   self.assertEqual(r['status'],'incomplete_runtime_errors');self.assertEqual(r['summary']['queries']['novel_auto_new'],0);self.assertEqual(r['summary']['queries']['runtime_errors'],15);self.assertFalse(r['repeat_auto_new_safety_on_this_dataset'])

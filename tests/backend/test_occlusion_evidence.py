@@ -16,9 +16,9 @@ class OcclusionTests(unittest.TestCase):
                     x,y,r,b=rect;self.image[y:b,x:r]=color
                 self.assertEqual(estimate_order(self.image,self.a,self.b,self.valid),target)
 
-    def test_identical_colors_unknown_and_nested_unknown(self):
+    def test_identical_colors_unknown_unless_nested(self):
         self.assertEqual(estimate_order(self.image,self.a,self.b,self.valid),'unknown')
-        self.assertEqual(estimate_order(self.image,self.a,(30,50,90,100),self.valid),'unknown')
+        self.assertEqual(estimate_order(self.image,self.a,(30,50,90,100),self.valid),'b_front')
 
     def test_no_overlap_fast_path(self):
         self.assertEqual(prepare_evidence(self.image,self.valid,[

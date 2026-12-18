@@ -437,12 +437,12 @@ class V80Contract(unittest.TestCase):
         self.assertEqual(list(fn(scene,boxes[0])),[])
 
     def test_duplicate_cap_rejects_more_exclusions_than_recorded(self):
-        version='dinov2-loftr-exclusive-regions-v6'
+        version='dinov2-loftr-visible-regions-v7'
         rows=[{'box_id':b,'decision_state':'suspected','manual_zero_allowed':True,
                'requires_human_decision':True,'automatic_reference':None} for b in ('a','b')]
         doc={'review_id':'r','revision':1,'human_review':{'boxes':rows}}
         report=dict(session_id='s',review_id='r',review_revision=1,review_fingerprint='f',
-            reference_receipts=[],history_heads=[],comparison_version=version+':appearance-first-v5',
+            reference_receipts=[],history_heads=[],comparison_version=version+':marker-aware-v6',
             recorded_instance_count=1,results=rows)
         fn=functions('backend/app/comparison/duplicate_check.py',{'validate_decisions'},
             dict(load_check=lambda _:report,review_fingerprint=lambda _:'f',current_reference_heads=lambda *_:[],
@@ -461,9 +461,9 @@ class V80Contract(unittest.TestCase):
             self.assertEqual(json.loads(subprocess.check_output(['node','-e',js,json.dumps(data)],text=True))['decisionsComplete'],expected)
 
     def test_frontend_and_backend_agree_on_manual_zero_and_error(self):
-        version='dinov2-loftr-exclusive-regions-v6'
+        version='dinov2-loftr-visible-regions-v7'
         report={'session_id':'s','review_id':'r','review_revision':1,'review_fingerprint':'f','reference_receipts':[],
-                'history_heads':[],'recorded_instance_count':1,'comparison_version':version+':appearance-first-v5'}
+                'history_heads':[],'recorded_instance_count':1,'comparison_version':version+':marker-aware-v6'}
         ns=functions('backend/app/comparison/duplicate_check.py',{'validate_decisions'},
              dict(load_check=lambda _:report,review_fingerprint=lambda _:'f',current_reference_heads=lambda *_:[],
                   draft_history=lambda *_:(None,[]),verify_image_fingerprints=lambda _:None,ENGINE_VERSION=version))
@@ -536,9 +536,9 @@ class V80Contract(unittest.TestCase):
         self.assertEqual(calls,[])
         history.update(references=[ref],capture_count=1,receipt_count=1)
         rows=ns['create_check']('s',doc)['results']
-        self.assertEqual([r['decision_state'] for r in rows],['suspected','suspected'])
+        self.assertEqual([r['decision_state'] for r in rows],['new','new'])
         self.assertEqual(calls,['geometry'])
-        self.assertTrue(all(r['automatic_reference']['weak_evidence'] for r in rows))
+        self.assertTrue(all(r['automatic_reference'] is None for r in rows))
         history['history_issues']=['broken']
         self.assertEqual([r['decision_state'] for r in ns['create_check']('s',doc)['results']],['error','error'])
 

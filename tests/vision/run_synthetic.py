@@ -3,7 +3,7 @@ import argparse,hashlib,importlib.util,json,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-RUNNER_HASH='7e6f9c70c01a59b8fa89eb352452dc4adc993dbcd168e7777aa0811216a7bbdf'
+RUNNER_HASH='ab723f9a8a0c92ee6fcaee606b99d51ffae9d704a753eb2b152bcea2bad0de57'
 
 def mark_synthetic(report):
  if report.get('status')=='measured_not_general_certification':report['status']='measured_synthetic_only'

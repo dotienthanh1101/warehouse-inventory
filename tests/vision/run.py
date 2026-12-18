@@ -130,11 +130,7 @@ def make_queries(images):
 def query_result(query,pairs):
  measured=[pairs[(query['image']['image_id'],query['box']['box_id'],old['image_id'],b['box_id'])] for old,b in query['references']]
  runtime_error=any(p.get('runtime_error') for p in measured)
- # Match V7: same type and ambiguous overlapping regions require human review.
- box=query['box']; b=box.get('bounds')
- overlap=bool(b and any(other.get('box_id')!=box['box_id'] and min(b[2],other['bounds'][2])>max(b[0],other['bounds'][0]) and min(b[3],other['bounds'][3])>max(b[1],other['bounds'][1]) for other in query['image'].get('boxes',[])))
- same_type=any(box.get('marker_id') is not None and box['marker_id']==ref.get('marker_id') for _,ref in query['references'])
- auto_new=bool(measured) and not runtime_error and not overlap and not same_type and all(p.get('outcome')=='new_candidate' for p in measured)
+ auto_new=not runtime_error and not any(p.get('outcome')=='suspected_duplicate' for p in measured)
  return {'query_id':query['query_id'],'physical_id':query['box']['physical_id'],'truth':query['truth'],'reference_count':len(measured),'auto_new':auto_new,'runtime_error':runtime_error,'manual_review':not auto_new and not runtime_error,'suspected_duplicate':any(p.get('outcome')=='suspected_duplicate' for p in measured),'false_auto_new':auto_new and query['truth']=='repeat'}
 
 def summaries(detections,queries,pairs):
@@ -225,7 +221,7 @@ def evaluate(root,dataset_path,output=None):
    by_image={im['image_id']:im for im in images};pairs={}
    def scene(iid):
     if iid not in scenes:
-     im=by_image[iid];scenes[iid]=vs.prepare_scene(decode(im),analyses[iid]['markers'],im.get('exclusions',[]))
+     im=by_image[iid];scenes[iid]=vs.prepare_scene(decode(im),analyses[iid].get('comparison_markers',analyses[iid]['markers']),im.get('exclusions',[]))
      vs.prepare_comparison_boxes(scenes[iid],im['boxes'])
     scenes.move_to_end(iid)
     while len(scenes)>2:scenes.popitem(last=False)
@@ -241,8 +237,6 @@ def evaluate(root,dataset_path,output=None):
       for key in keys:
        a=next(b for b in by_image[newid]['boxes'] if b['box_id']==key[1]);b=next(b for b in by_image[oldid]['boxes'] if b['box_id']==key[3])
        value=vs.compare_regions(new,old,a,b,features[newid][key[1]],features[oldid][key[3]],matches)
-       if value['outcome']=='new_candidate' and a['marker_id']==b['marker_id']:
-        value['outcome']='not_evaluable'
        json.dumps(value,allow_nan=False)
        pairs[key]={'pair':list(key),'same_physical':a['physical_id']==b['physical_id'],'outcome':value['outcome'],'appearance':value.get('appearance'),'inliers':value.get('inliers'),'quality':value.get('quality'),'evaluation_status':value.get('evaluation_status'),'mask_warning':value.get('mask_warning'),'runtime_error':False}
      except (ValueError,RuntimeError,OSError) as e:
