@@ -11,6 +11,23 @@ from backend.app.comparison import visual_similarity as vision
 from backend.app.vision.proposal_review_policy import recover
 
 class RiskAudit(TraceFixture):
+    def test_drafts_only_show_notice_and_never_supply_comparison_pixels(self):
+        current, _, decisions = self.prepare(1)
+        draft, _, _ = self.prepare(1)
+        folder = self.folder / 'data/reviews'
+        for doc in (current, draft, dict(draft, review_id='other', session_id='other-session')):
+            (folder / (doc['review_id'] + '.json')).write_text(json.dumps(doc), encoding='utf-8')
+        with patch.object(checks, 'comparison_engine', side_effect=AssertionError('draft comparison')):
+            report = checks.create_check(self.sid, current)
+        self.assertEqual(checks.public_check_report(report)['excluded_draft_count'], 1)
+        self.assertEqual(report['reference_image_count'], 0)
+        self.assertEqual(report['results'][0]['default_decision'], 'new')
+        self.assertEqual(set(report['image_fingerprints']), {current['image_url']})
+        # An unrelated draft change cannot invalidate a confirmed-only comparison.
+        (folder / (draft['review_id'] + '.json')).unlink()
+        self.record((current, report['check_id'], decisions))
+        self.assertEqual(self.sql('SELECT count(*) FROM inventory_box_instances')[0][0], 1)
+
     def test_session_scores_use_masked_threshold_only_for_matching_codes(self):
         # First four scores reproduce 18 Dec. Last two cover a missed repeat and the boundary.
         scores = [(.4197, .4866), (.4758, .4303), (.7814, .8279), (.8144, .8479),

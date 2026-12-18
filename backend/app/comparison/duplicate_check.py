@@ -10,7 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 import cv2
 import numpy as np
-from backend.app.comparison.duplicate_repository import load_session_history, draft_history
+from backend.app.comparison.duplicate_repository import load_session_history
 from backend.app.inventory.box_inventory_service import validate_review
 from backend.app.comparison.visual_similarity import (
     ENGINE_VERSION, LOW_SIM, HIGH_SIM, MODEL_ID,
@@ -317,8 +317,8 @@ def create_check(session_id, document):
         'reference_receipts': references['reference_receipts'],
         'image_url': document['image_url'], 'image_width': document['width'], 'image_height': document['height'],
         'checked_at': datetime.now(timezone.utc).isoformat(),
-        'comparison_version': ENGINE_VERSION + ':marker-aware-v6',
-        'history_heads': references['history_heads'], 'history_issues': references['history_issues'],
+        'comparison_version': ENGINE_VERSION + ':confirmed-only-v7',
+        'excluded_draft_count': references.get('excluded_draft_count', 0), 'history_issues': references['history_issues'],
         'image_fingerprints': fingerprints,
         'capture_count': references['capture_count'], 'reference_image_count': len(groups),
         'image_policy': 'one_representative_per_capture',
@@ -362,13 +362,9 @@ def validate_decisions(connection, session_id, document, check_id, decisions):
 
         raise ValueError('Phiên đã ghi thêm thùng sau lần đối chiếu. Hãy đối chiếu lại.')
 
-    if report.get('comparison_version') != ENGINE_VERSION + ':marker-aware-v6':
+    if report.get('comparison_version') != ENGINE_VERSION + ':confirmed-only-v7':
 
         raise ValueError('Quy tắc đối chiếu đã đổi. Hãy đối chiếu lại.')
-
-    if report.get('history_heads') != draft_history(session_id, document, [r['review_id'] for r in heads])[1]:
-
-        raise ValueError('Lịch sử bản nháp đã đổi. Hãy đối chiếu lại.')
 
     verify_image_fingerprints(report)
 

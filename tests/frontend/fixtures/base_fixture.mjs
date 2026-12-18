@@ -29,7 +29,7 @@ export function createFixture(options={}) {
   else if(p==='/api/tasks/latest')data={task:state.task?task():null};
   else if(p==='/api/tasks'&&method==='POST'){state.task=body;data=task();}
   else if(p===`/api/tasks/${ids.task}`)data=task();
-  else if(p.endsWith('/result'))data=state.task?.kind==='capture'?review():{review_id:ids.review,review_revision:state.revision,session_id:ids.session,comparison_version:'dinov2-loftr-visible-regions-v7:marker-aware-v6',reference_image_count:0,recorded_instance_count:0,results:boxes().map(b=>({...b,decision_state:'new',default_decision:'new',requires_human_decision:false,comparisons:[]}))};
+  else if(p.endsWith('/result'))data=state.task?.kind==='capture'?review():{review_id:ids.review,review_revision:state.revision,session_id:ids.session,comparison_version:'dinov2-loftr-visible-regions-v7:confirmed-only-v7',reference_image_count:0,recorded_instance_count:0,results:boxes().map(b=>({...b,decision_state:'new',default_decision:'new',requires_human_decision:false,comparisons:[]}))};
   else if(p==='/api/inventory/days')data={days:[day()],catalog,business_date_today:'2026-11-12'};
   else if(p===`/api/inventory/days/${ids.day}`)data=day();
   else if(p===`/api/inventory/days/${ids.day}/sessions`)data={sessions:[session()]};

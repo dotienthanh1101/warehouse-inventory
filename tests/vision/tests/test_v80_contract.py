@@ -282,12 +282,11 @@ class V80Contract(unittest.TestCase):
             self.assertEqual(report['reference_receipts'],[{'review_id':'recorded','revision':1}])
             refs={r['review_id']:r for r in report['references']}
             self.assertEqual(refs['recorded']['instance_id'],'inst')
-            self.assertIsNone(refs['draft']['instance_id'])
-            self.assertEqual(refs['draft']['reference_state'],'draft')
-            self.assertEqual([h['review_id'] for h in report['history_heads']],['draft'])
-            self.assertEqual(repo.draft_history(sid,current,['recorded'])[1],report['history_heads'])
+            self.assertEqual(set(refs), {'recorded'})
+            self.assertEqual(report['excluded_draft_count'], 1)
+            self.assertEqual(report['capture_count'], 1)
             (folder/'draft.json').write_text('[]',encoding='utf-8')
-            with self.assertRaises(ValueError):repo.load_session_history(sid,current)
+            self.assertEqual(repo.load_session_history(sid,current)['references'], report['references'])
 
     def test_review_processor_reuses_only_verified_same_crop(self):
         class Tensor:
@@ -442,7 +441,7 @@ class V80Contract(unittest.TestCase):
                'requires_human_decision':True,'automatic_reference':None} for b in ('a','b')]
         doc={'review_id':'r','revision':1,'human_review':{'boxes':rows}}
         report=dict(session_id='s',review_id='r',review_revision=1,review_fingerprint='f',
-            reference_receipts=[],history_heads=[],comparison_version=version+':marker-aware-v6',
+            reference_receipts=[],history_heads=[],comparison_version=version+':confirmed-only-v7',
             recorded_instance_count=1,results=rows)
         fn=functions('backend/app/comparison/duplicate_check.py',{'validate_decisions'},
             dict(load_check=lambda _:report,review_fingerprint=lambda _:'f',current_reference_heads=lambda *_:[],
@@ -463,7 +462,7 @@ class V80Contract(unittest.TestCase):
     def test_frontend_and_backend_agree_on_manual_zero_and_error(self):
         version='dinov2-loftr-visible-regions-v7'
         report={'session_id':'s','review_id':'r','review_revision':1,'review_fingerprint':'f','reference_receipts':[],
-                'history_heads':[],'recorded_instance_count':1,'comparison_version':version+':marker-aware-v6'}
+                'history_heads':[],'recorded_instance_count':1,'comparison_version':version+':confirmed-only-v7'}
         ns=functions('backend/app/comparison/duplicate_check.py',{'validate_decisions'},
              dict(load_check=lambda _:report,review_fingerprint=lambda _:'f',current_reference_heads=lambda *_:[],
                   draft_history=lambda *_:(None,[]),verify_image_fingerprints=lambda _:None,ENGINE_VERSION=version))

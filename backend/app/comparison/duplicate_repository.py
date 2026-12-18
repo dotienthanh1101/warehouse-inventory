@@ -1,37 +1,32 @@
 """Read previously counted boxes and their immutable SQLite evidence."""
 import json
-import hashlib
-from pathlib import Path
 from backend.app.core.database import get_connection, session_draft_paths
 
 from backend.app.core.warehouse_scope import ScopedPath, checked_file
 REVIEW_DIR = ScopedPath('data', 'reviews')
 
 
-def draft_history(session_id, current, recorded_ids=()):
-    """All earlier capture documents bound to this session, no top-k cutoff."""
-    documents, heads = [], []
-    recorded_ids = set(recorded_ids)
-    with get_connection() as connection:
-        connection.execute('BEGIN')
-        paths = session_draft_paths(connection, REVIEW_DIR.path(), session_id, refresh=True)
-    for path in sorted(paths.values()):
-        if path.stem in recorded_ids:
-            continue  # SQLite receipt is authoritative, even if draft cache is damaged.
+def count_other_drafts(connection, session_id, current_id):
+    """Count pending captures for the notice only, never as comparison evidence."""
+    paths = session_draft_paths(connection, REVIEW_DIR.path(), session_id, refresh=True)
+    paths.pop(current_id, None)
+    if not paths:
+        return 0
+    indexed = set()
+    if connection.execute('PRAGMA table_info(inventory_drafts)').fetchone():
+        indexed = {r[0] for r in connection.execute(
+            'SELECT review_id FROM inventory_drafts WHERE session_id=?', (session_id,)
+        )}
+    count = len(indexed.intersection(paths))
+    # Legacy files may belong to other sessions. Ignore unreadable unindexed files.
+    for rid in paths.keys() - indexed:
         try:
-            raw = checked_file(path).read_bytes()
-            doc = json.loads(raw)
-            if not isinstance(doc,dict) or doc.get('review_id') != path.stem:
-                raise ValueError('Bản nháp không hợp lệ.')
-        except (OSError, ValueError) as exc:
-            raise ValueError(f'Không đọc được lịch sử {path.name}; chưa thể đối chiếu đủ phiên.') from exc
-        if doc.get('session_id') != session_id or doc.get('review_id') == current['review_id']:
+            doc = json.loads(checked_file(paths[rid]).read_bytes())
+        except (OSError, ValueError):
             continue
-        if doc.get('created_at', '') > current.get('created_at', ''):
-            continue
-        heads.append({'review_id': doc['review_id'], 'sha256': hashlib.sha256(raw).hexdigest()})
-        documents.append(doc)
-    return documents, heads
+        if isinstance(doc, dict) and doc.get('session_id') == session_id and doc.get('review_id') == rid:
+            count += 1
+    return count
 
 
 def load_session_history(session_id, current):
@@ -43,12 +38,12 @@ def load_session_history(session_id, current):
             'SELECT * FROM inventory_review_receipts WHERE session_id = ?',
             (session_id,),
         ).fetchall()
+        draft_count = count_other_drafts(connection, session_id, current['review_id'])
     receipt_map = {r['review_id']: r for r in receipts}
-    documents, heads = draft_history(session_id, current, receipt_map)
     valid_instances = {r['instance_id']:r['marker_id'] for r in data['references']}
     refs_by_box = {(r['review_id'], r['source_box_id']): r['instance_id']
                    for r in data['references']}
-    docs = {d['review_id']: d for d in documents}
+    docs = {}
     # Recorded snapshots are authoritative, including observations confirmed as repeats.
     for r in receipts:
         doc = json.loads(r['reviewed_payload_json'])
@@ -72,7 +67,7 @@ def load_session_history(session_id, current):
         decisions = {d['box_id']: d for d in (doc.get('duplicate_resolution') or {}).get('decisions', [])}
         for box in boxes:
             instance = refs_by_box.get((doc['review_id'], box['box_id']))
-            if instance is None and doc['review_id'] in receipt_map:
+            if instance is None:
                 linked = decisions.get(box['box_id'], {}).get('reference_instance_id')
                 if linked in valid_instances and valid_instances[linked] == box.get('marker_id'):
                     instance = linked
@@ -83,13 +78,13 @@ def load_session_history(session_id, current):
                 'marker_id': box.get('marker_id', box.get('suggested_marker_id')),
                 'bounds': box['bounds'], 'image_url': doc['image_url'],
                 'width': doc['width'], 'height': doc['height'],
-                'recorded_at': receipt_map[doc['review_id']]['recorded_at'] if doc['review_id'] in receipt_map else doc.get('created_at'),
-                'reference_state': 'recorded' if instance else 'recorded_unlinked' if doc['review_id'] in receipt_map else 'draft',
+                'recorded_at': receipt_map[doc['review_id']]['recorded_at'],
+                'reference_state': 'recorded' if instance else 'recorded_unlinked',
                 'image_markers': analysis.get('comparison_markers', analysis.get('markers', [])),
                 'excluded_regions': human.get('excluded_regions', []),
             })
     return {**data, 'references': references, 'reference_count': len(references),
-            'history_heads': heads, 'history_issues': issues, 'capture_count': len(docs),
+            'excluded_draft_count': draft_count, 'history_issues': issues, 'capture_count': len(docs),
             'recorded_instance_count': len(valid_instances)}
 
 

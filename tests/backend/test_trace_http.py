@@ -298,7 +298,7 @@ class TraceHTTPTests(TraceFixture):
     def test_indexed_drafts_are_session_scoped_and_missing_files_fail_closed(self):
         from backend.app.inventory.review_api import save_review
         from backend.app.inventory.session_insights_service import get_session_insights
-        from backend.app.comparison.duplicate_repository import draft_history
+        from backend.app.comparison.duplicate_repository import load_session_history
         doc, _, _ = self.prepare()
         save_review(doc)
         with database.get_connection() as connection:
@@ -306,8 +306,9 @@ class TraceHTTPTests(TraceFixture):
             self.assertEqual(other,{})
         (self.folder/'data/reviews'/(doc['review_id']+'.json')).unlink()
         self.assertIsNone(get_session_insights(self.sid)['totals']['work_count'])
-        with self.assertRaises(ValueError):
-            draft_history(self.sid, {'review_id':'other','created_at':'9999'})
+        history = load_session_history(self.sid, {'review_id':'other'})
+        self.assertEqual(history['excluded_draft_count'], 1)
+        self.assertEqual(history['references'], [])
 
     def test_real_correction_and_confirmation_capture_authenticated_actor(self):
         prepared=self.prepare();doc=copy.deepcopy(prepared[0]);boxes=doc['human_review']['boxes']

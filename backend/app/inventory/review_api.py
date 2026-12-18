@@ -497,12 +497,6 @@ def duplicate_check_review(review_id: str, request: DuplicateCheckRequest, respo
             heads=current_reference_heads(connection, request.session_id)
             if heads != result['reference_receipts']:
                 raise HTTPException(409, "Phiên có thêm thùng trong lúc đối chiếu. Hãy thử lại.")
-        from backend.app.comparison.duplicate_repository import draft_history
-        try:
-            if draft_history(request.session_id,fresh,[r['review_id'] for r in heads])[1]!=result['history_heads']:
-                raise ValueError('Lịch sử bản nháp đã đổi trong lúc đối chiếu.')
-        except ValueError as error:
-            raise HTTPException(409,str(error)) from error
         from backend.app.tasks.image_task_api import require_open_session
         require_open_session(request.session_id)
     response.headers['Cache-Control'] = 'no-store'
